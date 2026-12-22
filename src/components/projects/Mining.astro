@@ -21,7 +21,7 @@ const ruler = [
 <Project
   id="p2p-process-mining"
   title="Purchase-to-pay process mining"
-  links={[{ label: 'Code and findings', href: 'https://github.com/morichtereur/p2p-process-mining' }]}
+  links={[{ label: 'Try the demo', href: '/process-mining-demo/' }, { label: 'Code and findings', href: 'https://github.com/morichtereur/p2p-process-mining' }]}
   stack={['Python', 'DuckDB', 'Polars', 'NetworkX', 'Anthropic API']}
 >
   <p class="lead">
@@ -53,8 +53,9 @@ const ruler = [
     6.2 days<Tick of="sameVendor" />. Some vendors are slower anyway and also need more rework.
   </p>
   <p>
-    It also changes where to start. On the raw figures, removing payment blocks costs the most days
-    by far. Compared fairly, cancelled invoices cost about as many in total, with a ninth of the items.
+    Payment blocks add few days each but affect the most items. Cancelled invoices add many days to
+    few items, and 37%<Tick of="afterClearing" /> of them had already been cleared and were opened again later. Which
+    one comes first in total depends on where you stop the clock. You can try that in the demo.
   </p>
   <figure>
     <figcaption>Completed items with each rework step, and extra days compared with items of the same vendor without rework</figcaption>

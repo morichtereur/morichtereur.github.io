@@ -65,6 +65,7 @@ export const claims = {
   sameVendor: [PP, R, 'it is **6.2 days**'],
   cited: [PP, R, 'All 186 citations point to a real event.'],
   priced: [PP, R, 'The larger model cost 3.5 times as much'],
+  afterClearing: [PP, R, '37% of them had already been cleared'],
   debitMemo: [PP, R, '| Vendor creates debit memo | 5,629 | +37.1 | **+35.7** |'],
   cancelInv: [PP, R, '| Cancel Invoice Receipt | 5,909 | +57.1 | **+50.3** |'],
   changeQty: [PP, R, '| Change Quantity | 12,742 | +29.8 | **+7.6** |'],

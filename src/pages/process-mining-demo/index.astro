@@ -1,0 +1,826 @@
+---
+// The two data files are copies of results/ in the p2p-process-mining repository.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import like from '../../data/p2p-like-for-like.json';
+import cancelled from '../../data/p2p-cancelled.json';
+
+const label: Record<string, string> = {
+  'Remove Payment Block': 'Payment block removed',
+  'Change Quantity': 'Quantity changed',
+  'Change Price': 'Price changed',
+  'Cancel Invoice Receipt': 'Invoice cancelled',
+  'Vendor creates debit memo': 'Vendor debit memo',
+  'Change Approval for Purchase Order': 'Order approval changed',
+  'Change Delivery Indicator': 'Delivery indicator changed',
+};
+type Clock = keyof typeof like;
+const clocks = Object.keys(like) as Clock[];
+const data = Object.fromEntries(
+  clocks.map((c) => [
+    c,
+    {
+      completed: like[c].completed_cases,
+      any: like[c].any_rework,
+      steps: Object.entries(like[c].steps).map(([k, r]) => ({ id: k, name: label[k], ...r })),
+    },
+  ]),
+);
+const first = data.last_event;
+const combos = (['raw', 'same'] as const).flatMap((b) =>
+  clocks.map((c) => ({ id: `${b}_${c}`, days: b === 'raw' ? data[c].any.raw_days : data[c].any.days! })),
+);
+const scale = 20;
+const rows = [...first.steps].sort((a, b) => b.raw_total_days - a.raw_total_days);
+const max = Math.max(...clocks.flatMap((c) => data[c].steps.map((s) => s.raw_total_days)));
+const n = (x: number) => Math.round(x).toLocaleString('en-GB');
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const before = cancelled.when['Before clearing'];
+const after = cancelled.when['After clearing'];
+const topMax = Math.max(...cancelled.top_vendors.map((v) => v.items));
+---
+
+<BaseLayout title="Process mining demo, Moritz Richter">
+  <div class="wrap top">
+    <p class="back"><a href="/#p2p-process-mining">Back to the project</a></p>
+    <h1>How many days does rework add?</h1>
+    <p class="lead">
+      {n(first.completed)} completed purchase order items from a real SAP system, published for
+      research. The same log gives very different answers. Change who is compared with whom, and where
+      the clock stops.
+    </p>
+  </div>
+
+  <section class="wrap main" aria-label="Rework and extra days">
+    <div class="controls" hidden>
+      <fieldset>
+        <legend>Compare with items without rework</legend>
+        <label><input type="radio" name="base" value="raw" checked /><span>from all vendors</span></label>
+        <label><input type="radio" name="base" value="same" /><span>from the same vendor</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Stop the clock at</legend>
+        <label><input type="radio" name="clock" value="last_event" checked /><span>the last event</span></label>
+        <label><input type="radio" name="clock" value="last_clearing" /><span>the last clearing</span></label>
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <div aria-live="polite">
+      <p class="big"><b id="gap">{first.any.raw_days}</b> days longer with rework</p>
+      <p id="why">
+        This is the number most reports would show. It also contains that some vendors are slower
+        anyway and need more rework. Switch to the same vendor to take that out.
+      </p>
+      </div>
+      <figure class="axis" aria-hidden="true">
+        <div class="line">
+          {combos.map((c) => <i id={c.id} class:list={{ on: c.id === 'raw_last_event' }} style={`--at:${(c.days / scale) * 100}%`} />)}
+          {[0, 5, 10, 15, 20].map((t) => <span style={`--at:${(t / scale) * 100}%`}>{t}</span>)}
+        </div>
+        <figcaption>Extra days, measured in all four ways. The filled one is selected.</figcaption>
+      </figure>
+    </div>
+
+    <table class="steps">
+      <thead>
+        <tr>
+          <th scope="col">Rework step</th>
+          <th scope="col">Items</th>
+          <th scope="col">Extra days per item</th>
+          <th scope="col">Extra days in total</th>
+        </tr>
+      </thead>
+      <tbody id="steps">
+        {
+          rows.map((r) => (
+            <tr data-step={r.id}>
+              <th scope="row">{r.name}</th>
+              <td>{n(r.cases)}</td>
+              <td>{r.raw_days.toFixed(1)}</td>
+              <td class="bar">
+                <div class="track">
+                  <i class="ghost" style={`--f:${r.raw_total_days / max}`} />
+                  <i class="fill" style={`--f:${r.raw_total_days / max}`} />
+                  <i class="span" style="--a:0;--b:0" />
+                </div>
+                <span>{n(r.raw_total_days)}</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="key" hidden>
+      <span><i class="k-fill"></i> same vendor</span>
+      <span><i class="k-ghost"></i> all vendors</span>
+      <span><i class="k-span"></i> 95% interval</span>
+    </p>
+    <p class="small">
+      Total days are items times extra days. One item can have several steps, so the totals must not be
+      added up. This is a comparison and not proof that the rework caused the delay.
+    </p>
+  </section>
+
+  <section class="tint">
+    <div class="wrap block">
+      <h2>What if you avoided some of it?</h2>
+      <p>
+        An estimate, compared with items of the same vendor. It assumes that an avoided item would
+        have taken as long as a normal one, which the log cannot prove.
+      </p>
+      <div class="what" hidden>
+        <label for="step">Rework step</label>
+        <select id="step">
+          {first.steps.map((s) => <option value={s.id} selected={s.id === 'Remove Payment Block'}>{s.name}</option>)}
+        </select>
+        <label for="share">Avoided</label>
+        <input id="share" type="range" min="0" max="100" step="5" value="30" />
+        <output for="share">30%</output>
+      </div>
+      <p class="big saved">About <b id="saved"></b> days <span id="range"></span></p>
+      <p id="per"></p>
+      <noscript><p>This part needs JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2>A cancelled invoice is two different problems</h2>
+    <p>
+      {pct(after.items / cancelled.items)} of the {n(cancelled.items)} items were cancelled after the
+      invoice had already been cleared. Most of their extra days are the months until somebody opened
+      the item again. That is why this step drops when the clock stops at the last clearing.
+    </p>
+    <table class="when">
+      <thead>
+        <tr>
+          <th scope="col">Cancelled</th>
+          <th scope="col">Items</th>
+          <th scope="col">Days until cancelled</th>
+          <th scope="col">Invoice recorded again</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Before clearing <small>a correction on the way</small></th>
+          <td>{n(before.items)}</td>
+          <td>{Math.round(before.days_until_cancelled)}</td>
+          <td>{pct(before.recorded_again)}</td>
+        </tr>
+        <tr>
+          <th scope="row">After clearing <small>a finished item opened again</small></th>
+          <td>{n(after.items)}</td>
+          <td>{Math.round(after.days_until_cancelled)}</td>
+          <td>{pct(after.recorded_again)}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Ten vendors account for {pct(cancelled.top_share)} of them</h3>
+    <p>
+      {n(cancelled.vendors)} vendors have at least one. An occasion is one vendor on one day: clerks
+      cancel many items together, so there are far fewer decisions than items. Vendor names are
+      replaced by numbers in the published log.
+    </p>
+    <table class="vendors">
+      <thead>
+        <tr>
+          <th scope="col">Vendor</th>
+          <th scope="col">Items cancelled</th>
+          <th scope="col">Of all its items</th>
+          <th scope="col">Occasions</th>
+          <th scope="col">After clearing</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          cancelled.top_vendors.map((v) => (
+            <tr>
+              <th scope="row">{v.vendor.replace('vendorID_', '')}</th>
+              <td class="bar">
+                <i style={`--f:${v.items / topMax}`} />
+                <span>{v.items}</span>
+              </td>
+              <td>{(v.share * 100).toFixed(1)}%</td>
+              <td>{v.occasions}</td>
+              <td class:list={{ high: v.after_clearing > 0.5 }}>{pct(v.after_clearing)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="small">
+      The log does not say why an invoice was cancelled. It says whom to ask first.
+    </p>
+  </section>
+
+  <div class="wrap foot">
+    <p>
+      Data: BPI Challenge 2019. Medians in days, for items with at least one clearing and clean dates.
+      The figures come from <a
+        href="https://github.com/morichtereur/p2p-process-mining/tree/main/results"
+        >the results files</a
+      > in the repository.
+    </p>
+  </div>
+  <script is:inline type="application/json" id="data" set:html={JSON.stringify({ data, max })} />
+</BaseLayout>
+
+<script>
+  type Step = { id: string; name: string; cases: number; raw_days: number; raw_total_days: number; days: number; low: number; high: number; total_days: number };
+  type Part = { completed: number; any: Step; steps: Step[] };
+  const { data, max } = JSON.parse(document.getElementById('data')!.textContent!) as {
+    data: Record<string, Part>;
+    max: number;
+  };
+  const get = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const picked = (name: string) => get<HTMLInputElement>(`input[name=${name}]:checked`).value;
+  const n = (x: number) => Math.round(x).toLocaleString('en-GB');
+
+  const why: Record<string, string> = {
+    raw_last_event:
+      'This is the number most reports would show. It also contains that some vendors are slower anyway and need more rework. Switch to the same vendor to take that out.',
+    raw_last_clearing:
+      'Some items were finished and opened again months later. That time no longer counts. The difference between vendors is still in here.',
+    same_last_event:
+      'About two thirds of the gap is gone. It came from the vendors, not from the rework. Cancelled invoices now have the most days in total, but the range overlaps with payment blocks, so the first place is not certain.',
+    same_last_clearing:
+      'The gap stays about the same, but payment blocks are first again. The order of the steps depends on where you stop the clock, so I would not build a business case on it alone.',
+  };
+
+  const rows = [...document.querySelectorAll<HTMLElement>('#steps tr')];
+
+  function draw() {
+    const base = picked('base');
+    const clock = picked('clock');
+    const part = data[clock];
+    const same = base === 'same';
+    const per = (s: Step) => (same ? s.days : s.raw_days);
+    const total = (s: Step) => (same ? s.total_days : s.raw_total_days);
+    get('#gap').textContent = per(part.any).toFixed(1);
+    get('#why').textContent = why[`${base}_${clock}`];
+    document.querySelectorAll('.axis i').forEach((i) => i.classList.toggle('on', i.id === `${base}_${clock}`));
+    get('.key').hidden = !same;
+
+    // The rows glide to their new place, so a change of order is visible.
+    const from = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
+    for (const s of [...part.steps].sort((a, b) => total(b) - total(a))) {
+      const row = rows.find((r) => r.dataset.step === s.id)!;
+      const [items, days] = row.querySelectorAll('td');
+      const set = (q: string, k: string, v: number) =>
+        row.querySelector<HTMLElement>(q)!.style.setProperty(k, String(v / max));
+      items.textContent = n(s.cases);
+      days.textContent = per(s).toFixed(1);
+      row.querySelector('.bar span')!.textContent = n(total(s));
+      set('.fill', '--f', total(s));
+      set('.ghost', '--f', s.raw_total_days);
+      set('.span', '--a', same ? s.low * s.cases : 0);
+      set('.span', '--b', same ? s.high * s.cases : 0);
+      row.parentElement!.append(row);
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      rows.forEach((r) => {
+        const move = from.get(r)! - r.getBoundingClientRect().top;
+        if (move)
+          r.animate([{ transform: `translateY(${move}px)` }, { transform: 'none' }], {
+            duration: 450,
+            easing: 'cubic-bezier(.2,.7,.2,1)',
+          });
+      });
+    save();
+  }
+
+  function save() {
+    const share = Number(get<HTMLInputElement>('#share').value) / 100;
+    const clock = picked('clock');
+    const part = data[clock];
+    const s = part.steps.find((x) => x.id === get<HTMLSelectElement>('#step').value)!;
+    const items = s.cases * share;
+    get('.what output').textContent = `${Math.round(share * 100)}%`;
+    // An estimate, so nothing finer than a thousand days.
+    const about = (x: number) => n(Math.round(x / 1000) * 1000);
+    get('#saved').textContent = about(items * s.days);
+    get('#range').textContent = share ? `(between ${about(items * s.low)} and ${about(items * s.high)})` : '';
+    get('#per').textContent =
+      `${n(items)} items with ${s.days.toFixed(1)} extra days each. Spread over all ${n(part.completed)} completed items, that is ${((items * s.days) / part.completed).toFixed(1)} days per item. The clock stops at the ${clock === 'last_event' ? 'last event' : 'last clearing'}, as chosen above.`;
+  }
+
+  get('.controls').hidden = false;
+  get('.what').hidden = false;
+  document.querySelectorAll('.controls input').forEach((i) => i.addEventListener('change', draw));
+  get('#share').addEventListener('input', save);
+  get('#step').addEventListener('change', save);
+  draw();
+</script>
+
+<style is:global>
+  .vendors i {
+    display: inline-block;
+    width: calc((100% - 5rem) * var(--f));
+    min-width: 1px;
+    height: 0.875rem;
+    vertical-align: -0.1em;
+    background: var(--color-text);
+  }
+
+  .steps .bar,
+  .vendors .bar {
+    text-align: left;
+  }
+
+  .steps .track {
+    position: relative;
+    display: inline-block;
+    width: calc(100% - 5rem);
+    height: 1.125rem;
+    vertical-align: -0.2em;
+  }
+
+  .steps .bar span {
+    display: inline-block;
+    width: 5rem;
+    text-align: right;
+  }
+
+  .vendors .bar span {
+    padding-left: 0.5rem;
+  }
+
+  .steps th,
+  .steps td {
+    padding: 0.5rem 0;
+    vertical-align: baseline;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .steps td {
+    padding-left: 1.25rem;
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+</style>
+
+<style>
+  .top {
+    padding-block: 3rem 2rem;
+  }
+
+  .back {
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    font-size: var(--text-h2);
+  }
+
+  .lead {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  .main {
+    padding-bottom: 3.5rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .controls[hidden],
+  .what[hidden] {
+    display: none;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .controls label {
+    position: relative;
+  }
+
+  .controls label + label {
+    margin-left: -1px;
+  }
+
+  .controls input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .controls span {
+    display: block;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--color-text);
+  }
+
+  .controls input:checked + span {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .controls input:focus-visible + span {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: 1.5rem 4rem;
+    align-content: start;
+    min-height: 11.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .axis {
+    margin-top: 1.5rem;
+  }
+
+  .axis .line {
+    position: relative;
+    height: 2.5rem;
+    margin-inline: 0.5rem;
+    background: linear-gradient(var(--color-text), var(--color-text)) 0 0.5rem / 100% 1px no-repeat;
+  }
+
+  .axis i {
+    position: absolute;
+    top: 0;
+    left: var(--at);
+    width: 1rem;
+    height: 1rem;
+    margin-left: -0.5rem;
+    border: 1.5px solid var(--color-text-secondary);
+    border-radius: 50%;
+    background: var(--color-bg);
+    transition: background-color 0.25s, border-color 0.25s;
+  }
+
+  .axis i.on {
+    z-index: 1;
+    background: var(--color-stop);
+    border-color: var(--color-stop);
+  }
+
+  .axis span {
+    position: absolute;
+    top: 1.25rem;
+    left: var(--at);
+    transform: translateX(-50%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .axis span,
+  .axis figcaption {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .axis figcaption {
+    margin-top: 0.5rem;
+  }
+
+  .track i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% * var(--f, 0));
+    height: 100%;
+    transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .track .ghost,
+  .key .k-ghost {
+    background: var(--color-border);
+  }
+
+  .track .fill,
+  .key .k-fill {
+    background: var(--color-text);
+  }
+
+  .track .span {
+    top: calc(50% - 1.5px);
+    left: calc(100% * var(--a));
+    width: calc(100% * (var(--b) - var(--a)));
+    height: 3px;
+    background: var(--color-stop);
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.875rem;
+    font-size: var(--text-sm);
+  }
+
+  .key[hidden] {
+    display: none;
+  }
+
+  .key i {
+    display: inline-block;
+    width: 1.25rem;
+    height: 0.75rem;
+    margin-right: 0.25rem;
+  }
+
+  .key .k-span {
+    height: 3px;
+    vertical-align: 0.25em;
+    background: var(--color-stop);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track i,
+    .axis i {
+      transition: none;
+    }
+  }
+
+  .result p,
+  .block > p {
+    max-width: var(--measure);
+  }
+
+  .big {
+    font-size: var(--text-lead);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .big + p {
+    margin-top: 0.5rem;
+  }
+
+  .big b {
+    margin-inline-end: 0.04em;
+    font-size: 2.25em;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .result .big b {
+    color: var(--color-stop);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .when th,
+  .when td,
+  .vendors th,
+  .vendors td {
+    padding: 0.5rem 0;
+    vertical-align: baseline;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .when td,
+  .vendors td {
+    padding-left: 1.25rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .steps thead th,
+  .when thead th,
+  .vendors thead th {
+    padding-left: 1.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    text-align: right;
+    vertical-align: bottom;
+    border-bottom-color: var(--color-text);
+  }
+
+  .steps thead th:first-child,
+  .when thead th:first-child,
+  .vendors thead th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .steps thead th:last-child {
+    width: 45%;
+    text-align: left;
+  }
+
+  .vendors {
+    margin-top: 1rem;
+  }
+
+  .vendors thead th:nth-child(2) {
+    width: 40%;
+    text-align: left;
+  }
+
+  .vendors .bar {
+    text-align: left;
+  }
+
+  .vendors .high {
+    color: var(--color-stop);
+  }
+
+  .when {
+    max-width: 52rem;
+    margin-top: 1.5rem;
+  }
+
+  small {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .small {
+    max-width: var(--measure);
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .tint {
+    background: var(--color-surface);
+  }
+
+  .block {
+    padding-block: 3.5rem;
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+  }
+
+  h2 + p {
+    margin-top: 0.75rem;
+  }
+
+  h3 {
+    margin-top: 3rem;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-lg);
+  }
+
+  .what {
+    display: grid;
+    grid-template-columns: auto minmax(0, 20rem) auto minmax(0, 18rem) 3rem;
+    align-items: center;
+    justify-content: start;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .what label,
+  .what output {
+    font-weight: 600;
+  }
+
+  select {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-text);
+    border-radius: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    height: 2.75rem;
+    accent-color: var(--color-accent);
+  }
+
+  .saved {
+    margin-top: 1.25rem;
+  }
+
+  .saved b {
+    color: var(--color-accent);
+  }
+
+  .saved span {
+    font-size: var(--text-base);
+    font-weight: 400;
+  }
+
+  .foot {
+    padding-bottom: 2.5rem;
+  }
+
+  .foot p {
+    max-width: 44rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 56rem) {
+    .result {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .axis {
+      margin-top: 0;
+    }
+
+    .what {
+      grid-template-columns: auto minmax(0, 1fr) 3rem;
+    }
+
+    .what select {
+      grid-column: 2 / -1;
+    }
+
+    .what output {
+      text-align: right;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .controls span {
+      padding-inline: 0.7rem;
+      font-size: var(--text-sm);
+    }
+
+    .result {
+      min-height: 22rem;
+    }
+
+    .steps,
+    .when,
+    .vendors {
+      font-size: var(--text-sm);
+      font-stretch: 85%;
+    }
+
+    .steps thead th,
+    .when thead th,
+    .vendors thead th {
+      padding-left: 0.5rem;
+      font-stretch: 85%;
+    }
+
+    .steps thead th:last-child,
+    .vendors thead th:nth-child(2) {
+      width: 34%;
+    }
+  }
+</style>
+<style is:global>
+  @media (max-width: 34rem) {
+    .steps td,
+    .when td,
+    .vendors td {
+      padding-left: 0.5rem !important;
+    }
+
+    .steps .track {
+      width: calc(100% - 3.4rem);
+    }
+
+    .steps .bar span {
+      width: 3.4rem;
+    }
+
+    .vendors i {
+      width: calc((100% - 3.6rem) * var(--f));
+    }
+
+    .vendors .bar span {
+      padding-left: 0.25rem;
+    }
+  }
+</style>
