@@ -1,0 +1,596 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import demo from '../../data/lakehouse-demo.json';
+
+const groups: [string, string][] = [
+  ['intercompany', 'Intercompany'],
+  ['why', 'Why something moved'],
+  ['change', 'Changes'],
+  ['compare', 'Comparisons'],
+  ['value', 'Single figures'],
+  ['pnl', 'Profit and loss'],
+  ['other', 'Definitions and errors'],
+  ['trap', 'Trick questions'],
+  ['refuse', 'Questions it must refuse'],
+];
+const byGroup = groups.map(([key, label]) => ({ label, cases: demo.cases.filter((c) => c.group === key) }));
+const cases = byGroup.flatMap((g) => g.cases);
+const passed = cases.filter((c) => c.passed).length;
+const first = 'i1';
+
+const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const month = (m: string) => `${names[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+const city: Record<string, string> = { DE01: 'Hamburg', NL01: 'Amsterdam', PL01: 'Kraków' };
+const eur = (n: number) => '€' + Math.round(n).toLocaleString('en-GB');
+const keys = Object.keys(demo.months) as (keyof typeof demo.months)[];
+const start = keys.indexOf('2025-03');
+
+const wrong: Record<string, string> = {
+  e1: 'Kraków is right, but its own figure of 53.16 days is missing.',
+  t1: 'The figure is right, but there is no sentence. The model kept repeating the 60 days from the question, and the check rejected that three times.',
+  h16: 'The companies and the cause are right, but the amount of €12,340 is missing.',
+};
+for (const c of cases) if (!c.passed && !wrong[c.case]) throw new Error(`Explain the miss in ${c.case}`);
+---
+
+<BaseLayout title="Finance lakehouse demo, Moritz Richter">
+  <div class="wrap top">
+    <p class="back"><a href="/#finance-lakehouse">Back to the project</a></p>
+    <h1>Ask the finance lakehouse</h1>
+    <p class="lead">
+      These are the recorded answers of the last test run on Databricks, all {cases.length} of them. Of these,
+      {passed} were right. The {cases.length - passed} misses are marked, not removed. Nothing runs
+      live here, and all data is synthetic. DE01 is Hamburg, NL01 Amsterdam and PL01 Kraków.
+    </p>
+  </div>
+
+  <section class="wrap ask" aria-label="Recorded questions and answers">
+    <div class="pick">
+      <label for="question">Question</label>
+      <select id="question">
+        {
+          byGroup.map((g) => (
+            <optgroup label={g.label}>
+              {g.cases.map((c) => (
+                <option value={c.case} selected={c.case === first}>
+                  {c.question}
+                </option>
+              ))}
+            </optgroup>
+          ))
+        }
+      </select>
+      <div class="list">
+        {
+          byGroup.map((g) => (
+            <div>
+              <h2>{g.label}</h2>
+              <ul>
+                {g.cases.map((c) => (
+                  <li>
+                    <a href={`#${c.case}`} data-case={c.case}>
+                      {c.question}
+                      {!c.passed && <em>miss</em>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="answers">
+      {
+        cases.map((c) => (
+          <article id={c.case} class:list={{ on: c.case === first }}>
+            <h3>{c.question}</h3>
+            <p class="answer">{c.answer}</p>
+            {!c.passed && <p class="miss">Counted as a miss. {wrong[c.case]}</p>}
+
+            {c.refused ? (
+              <p class="how">
+                The model marked this as a question it must not answer. No query ran, and the reply is
+                a fixed text.
+              </p>
+            ) : (
+              c.calls.map((call) => (
+                <div class="how">
+                  <h4>Query the model chose</h4>
+                  <p>
+                    <code>
+                      {call.name}({Object.entries(call.params).map(([k, v]) => `${k}: ${v}`).join(', ')})
+                    </code>
+                  </p>
+                  <h4>What the query returned</h4>
+                  <table>
+                    <tbody>
+                      {call.facts.map(([label, value]) => (
+                        <tr>
+                          <th scope="row">{label}</th>
+                          <td>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <details>
+                    <summary>Show the SQL</summary>
+                    <pre tabindex="0">{call.sql}</pre>
+                  </details>
+                </div>
+              ))
+            )}
+            {c.rejected.length > 0 && (
+              <div class="how">
+                <h4>What the code caught</h4>
+                <ul class="caught">
+                  {c.rejected.map((r) => (
+                    <li>{r.replace(/^answer: /, 'Text rejected, ').replace(/^months: /, 'Months corrected, ')}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p class="time">Answered in {c.seconds.toFixed(1)} seconds{c.seconds > 30 && ', most of it probably waiting for a free slot on the Free Edition'}.</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap ic">
+      <h2>Close a month</h2>
+      <p>
+        The three companies invoice each other. Pick a month end to see what does not match, and
+        whether the release would stop if this were the latest month.
+      </p>
+      <div class="slider" hidden>
+        <label for="month">Month end</label>
+        <input id="month" type="range" min="0" max={keys.length - 1} value={start} />
+        <output for="month">{month(keys[start])}</output>
+      </div>
+      {
+        keys.map((k, i) => {
+          const rows = demo.months[k];
+          const stops = rows.some((r) => r.stops);
+          return (
+            <div class:list={['month', { on: i === start }]} data-label={month(k)}>
+              <p class:list={['verdict', { stops }]}>
+                {month(k)}: {stops ? 'the release stops' : 'the release goes out'}
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Seller to buyer</th>
+                    <th scope="col">Invoiced since January</th>
+                    <th scope="col">Open</th>
+                    <th scope="col">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr class:list={{ stops: r.stops }}>
+                      <th scope="row">
+                        {city[r.seller]} to {city[r.buyer]}
+                        {r.causes.map(([cause, amount]) => (
+                          <small>
+                            {eur(Number(amount))} {cause}
+                            {cause === 'exchange rate' && ', reported only'}
+                          </small>
+                        ))}
+                      </th>
+                      <td>{eur(r.volume)}</td>
+                      <td>{eur(r.open)}</td>
+                      <td>{r.pct.toFixed(2)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })
+      }
+      <p class="small">
+        A release stops when more than 0.5% of the volume since January is open between a seller and
+        a buyer. The limit is invented. “Booked late” means the buyer booked the invoice one month
+        later.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap foot">
+    <p>
+      The answers come from <a
+        href="https://github.com/morichtereur/finance-lakehouse/tree/main/evals/results"
+        >the evaluation results</a
+      > in the repository. The query results were read from a local build of the same data, and every
+      figure in an answer was checked against them.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  document.documentElement.classList.add('js');
+  const select = document.querySelector<HTMLSelectElement>('#question')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-case]')];
+  const answers = [...document.querySelectorAll<HTMLElement>('.answers article')];
+
+  function show(id: string, move: boolean) {
+    if (!answers.some((a) => a.id === id)) return;
+    answers.forEach((a) => a.classList.toggle('on', a.id === id));
+    links.forEach((l) =>
+      l.dataset.case === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'),
+    );
+    select.value = id;
+    if (move) history.replaceState(null, '', `#${id}`);
+  }
+  links.forEach((l) =>
+    l.addEventListener('click', (e) => {
+      e.preventDefault();
+      show(l.dataset.case!, true);
+    }),
+  );
+  select.addEventListener('change', () => show(select.value, true));
+  show(location.hash.slice(1) || select.value, false);
+  addEventListener('hashchange', () => show(location.hash.slice(1), false));
+
+  const box = document.querySelector<HTMLElement>('.slider')!;
+  const input = box.querySelector('input')!;
+  const output = box.querySelector('output')!;
+  const months = [...document.querySelectorAll<HTMLElement>('.month')];
+  box.hidden = false;
+  input.addEventListener('input', () => {
+    months.forEach((m, i) => m.classList.toggle('on', i === Number(input.value)));
+    output.textContent = months[Number(input.value)].dataset.label!;
+    input.setAttribute('aria-valuetext', output.textContent);
+  });
+  input.setAttribute('aria-valuetext', output.textContent!);
+</script>
+
+<style>
+  .top {
+    padding-block: 3rem 2.5rem;
+  }
+
+  .back {
+    font-size: var(--text-sm);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    font-size: var(--text-h2);
+  }
+
+  .lead {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  .ask {
+    display: grid;
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-bottom: 4rem;
+  }
+
+  .pick label {
+    font-weight: 600;
+  }
+
+  .pick label,
+  .pick select {
+    display: none;
+  }
+
+  .list {
+    max-height: 42rem;
+    overflow-y: auto;
+    border-block: 1px solid var(--color-text);
+  }
+
+  .list h2 {
+    padding: 1rem 0 0.25rem;
+    font-size: 1rem;
+    letter-spacing: -0.005em;
+  }
+
+  .list ul,
+  .caught {
+    padding: 0;
+    list-style: none;
+  }
+
+  .list a {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--color-text);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+
+  .list a:hover {
+    background: var(--color-surface);
+  }
+
+  .list a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .list a[aria-current] {
+    background: var(--color-surface);
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .list em {
+    font-style: normal;
+    color: var(--color-stop);
+    margin-left: 0.375rem;
+  }
+
+  article + article {
+    margin-top: 3rem;
+  }
+
+  :global(.js) .answers article,
+  :global(.js) .month {
+    display: none;
+    margin-top: 0;
+  }
+
+  :global(.js) .answers article.on,
+  :global(.js) .month.on {
+    display: block;
+  }
+
+  h3 {
+    font-size: var(--text-base);
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .answer {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    font-size: var(--text-lead);
+    line-height: 1.4;
+    letter-spacing: -0.008em;
+  }
+
+  .miss {
+    max-width: 40rem;
+    margin-top: 1rem;
+    padding-left: 0.875rem;
+    border-left: 3px solid var(--color-stop);
+    color: var(--color-stop);
+  }
+
+  .how {
+    margin-top: 1.75rem;
+  }
+
+  h4 {
+    margin: 1.5rem 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 620;
+  }
+
+  code,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.875rem;
+  }
+
+  pre {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    overflow-x: auto;
+    background: var(--color-surface);
+    line-height: 1.5;
+  }
+
+  summary {
+    margin-top: 0.75rem;
+    padding-block: 0.375rem;
+    cursor: pointer;
+    color: var(--color-accent);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0;
+    vertical-align: baseline;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  td {
+    padding-left: 1.25rem;
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .caught li {
+    font-size: var(--text-sm);
+    padding-block: 0.15rem;
+  }
+
+  .time {
+    margin-top: 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .tint {
+    background: var(--color-surface);
+  }
+
+  .ic {
+    padding-block: 3.5rem;
+  }
+
+  .ic h2 {
+    font-size: var(--text-h2);
+  }
+
+  .ic > p {
+    max-width: var(--measure);
+    margin-top: 0.75rem;
+  }
+
+  .slider {
+    display: grid;
+    grid-template-columns: auto minmax(0, 24rem) auto;
+    justify-content: start;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .slider[hidden] {
+    display: none;
+  }
+
+  .slider label,
+  .slider output {
+    font-weight: 600;
+  }
+
+  .slider output {
+    min-width: 9.5rem;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    height: 2.75rem;
+    accent-color: var(--color-accent);
+  }
+
+  .month {
+    margin-top: 2rem;
+  }
+
+  .verdict {
+    margin-block: 1.25rem 0.75rem;
+    font-size: var(--text-lead);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .verdict.stops {
+    color: var(--color-stop);
+  }
+
+  .month thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    text-align: right;
+    padding-left: 1.25rem;
+    border-bottom-color: var(--color-text);
+  }
+
+  .month thead th:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+
+  .month tbody > tr > * {
+    border-bottom-color: #cbd4cd;
+  }
+
+  .month tr.stops td {
+    color: var(--color-stop);
+  }
+
+  small {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .ic > .small {
+    margin-top: 1.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .foot {
+    padding-block: 2.5rem;
+  }
+
+  .foot p {
+    max-width: 44rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 56rem) {
+    .ask {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    :global(.js) .list {
+      display: none;
+    }
+
+    :global(.js) .pick label,
+    :global(.js) .pick select {
+      display: block;
+    }
+
+    select {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--color-text);
+      border-radius: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font: inherit;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .slider {
+      grid-template-columns: auto auto;
+      justify-content: stretch;
+      row-gap: 0;
+    }
+
+    .slider input {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .slider output {
+      text-align: right;
+    }
+
+    .month th,
+    .month td,
+    .month thead th {
+      font-size: var(--text-sm);
+      font-stretch: 85%;
+      padding-left: 0.5rem;
+    }
+
+    .month th:first-child {
+      padding-left: 0;
+    }
+  }
+</style>
