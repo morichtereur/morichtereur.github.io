@@ -51,6 +51,10 @@ import Tick from '../Tick.astro';
     confidence never removes one. That makes the system overcautious: the better of the two models
     still escalated 8 of the 12<Tick of="needless" /> cases labelled harmless.
   </p>
+  <p>
+    I tested this by replacing the model with one that approves everything. My first version let 12 of
+    48<Tick of="worstBefore" /> cases through that needed a person. Now it lets none through<Tick of="worst" />.
+  </p>
   <Flow
     caption="How an exception is handled"
     steps={[

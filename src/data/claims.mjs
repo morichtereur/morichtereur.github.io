@@ -35,6 +35,8 @@ export const claims = {
   refuse: [FL, R, '| 16/16 |'],
   cost100: [FL, R, '| $0.04 |'],
   missed: [FC, R, '| Missed escalations | **0 of 48** | **0 of 48** |'],
+  worst: [FC, R, '| Month-end close | 48 | **0** |'],
+  worstBefore: [FC, R, 'The first version of the gate missed 12 of the 48.'],
   needless: [FC, R, '| Escalated without need | 11 of 12 | 8 of 12 |'],
   risk: [FC, R, '| Risk rated correctly | 70% | 87% |'],
   action: [FC, R, '| Action category correct* | 77% | 78% |'],
