@@ -104,7 +104,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     <p class="march">In March, Hamburg was loaded twice.</p>
   </figure>
 
-  <h4>Nothing is published until all 46 tests pass</h4>
+  <h4>Nothing is published until all 65 tests pass</h4>
   <p>
     New tables are built where no report can see them. If a single check fails, the reports keep
     the last good version. I tested this on Databricks by deleting one of 7,394 customer invoices<Tick of="gate" />.
@@ -115,10 +115,10 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     id="gate-flow"
     caption="From source files to published tables"
     steps={[
-      { kind: 'step', name: 'Nine source files', note: 'Ledgers, invoices, rates' },
+      { kind: 'step', name: 'Ten source files', note: 'Ledgers, invoices, rates' },
       { kind: 'step', name: 'Staging', note: 'Dates, currency, duplicates' },
       { kind: 'step', name: 'Audit tables', note: 'Not visible to reports' },
-      { kind: 'gate', name: '46 tests', note: 'All must pass' },
+      { kind: 'gate', name: '65 tests', note: 'All must pass' },
       { kind: 'step', name: 'Four published tables', note: 'Updated' },
     ]}
   >
@@ -146,17 +146,25 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     </a>
   </figure>
 
+  <h4>Intercompany differences are found by cause</h4>
+  <p>
+    The three offices also charge each other. In March 2025, Hamburg invoices Kraków, and Kraków
+    books it in April. At the end of March, €14,868<Tick of="icLate" /> is open, and in April it is
+    gone. A buyer who never books an invoice stops the release. A different exchange rate is only
+    reported. Without elimination, 2025 revenue would read €50.1m<Tick of="icElim" /> instead of €47.5m.
+  </p>
+
   <h4>The agent may not write SQL or figures</h4>
   <p>
-    You can ask why receivables moved in the third quarter. A language model picks from ten fixed
+    You can ask why receivables moved in the third quarter. A language model picks from twelve fixed
     queries and writes the sentence with placeholders. Code fills in the figures and checks them. The price is that it has to
-    refuse whatever those ten queries do not cover. Letting it write SQL would answer more
+    refuse whatever those twelve queries do not cover. Letting it write SQL would answer more
     questions, but I could not check the answers the same way.
   </p>
   <Flow
     caption="From question to answer"
     steps={[
-      { kind: 'model', name: 'Choose queries', note: 'Up to three of ten' },
+      { kind: 'model', name: 'Choose queries', note: 'Up to three of twelve' },
       { kind: 'step', name: 'Run them', note: 'Published tables only' },
       { kind: 'model', name: 'Write the text', note: 'Placeholders, no figures' },
       {
@@ -175,10 +183,10 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
       { label: 'Questions right on the first run', values: ['36 of 43'], of: 'first' },
       { label: 'After fixes, on a larger set', values: ['57 of 58'], of: 'after' },
       {
-        label: 'Latest run, on the current code',
-        note: 'Including all 14 held-out questions',
+        label: 'Latest run, with six intercompany questions',
+        note: 'Including 15 of 16 held-out questions',
         noteOf: 'heldout',
-        values: ['56 of 58'],
+        values: ['61 of 64'],
         of: 'latest',
       },
       { label: 'Refused when it should refuse', values: ['16 of 16'], of: 'refuse' },
@@ -189,9 +197,10 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
   <h4>What this does not show</h4>
   <p>
     How it behaves at scale, or on data that is dirty in ways I did not plant. I ran the evaluation
-    once per version and wrote the held-out questions myself. In the latest run, one answer named a
-    cause the data does not show, and one listed the right figure without a sentence. Neither
-    showed a wrong figure.
+    once per version and wrote the held-out questions myself. In the latest run, two answers named
+    the right company without its figure, and one gave the figure without a sentence. None showed a
+    wrong figure. Intercompany covers services only, so there is no profit in inventory to
+    eliminate.
   </p>
 </Project>
 
