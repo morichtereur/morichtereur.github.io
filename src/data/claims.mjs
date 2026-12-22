@@ -1,0 +1,73 @@
+// Where each figure on the page comes from: [repository, file, exact text].
+// scripts/check-figures.mjs looks the text up and fails if it is gone.
+const FL = 'finance-lakehouse', FC = 'finance-close-control-agent', DX = 'dax-intelligence', PP = 'p2p-process-mining';
+const R = 'README.md', INV = 'docs/invoice-to-pay.md', SEED = 'seeds/expected_figures.csv';
+
+export const months = [
+  // month, correct revenue, revenue when the files are simply added up
+  ['2025-01', '3289277.856433', '4773076.890000'],
+  ['2025-02', '3355047.597771', '5013813.290000'],
+  ['2025-03', '3627215.679872', '7250368.270000'],
+  ['2025-04', '3547186.391980', '5229282.360000'],
+  ['2025-05', '3524009.618064', '5231757.740000'],
+  ['2025-06', '3869448.844445', '5657827.800000'],
+  ['2025-07', '3485305.568367', '5121018.540000'],
+  ['2025-08', '3442668.862020', '5082380.690000'],
+  ['2025-09', '4216102.086105', '6194045.310000'],
+  ['2025-10', '4219698.521451', '6211705.600000'],
+  ['2025-11', '4187696.574069', '6273983.020000'],
+  ['2025-12', '6715129.424388', '9944714.610000'],
+];
+
+export const claims = {
+  overstated: [FL, R, 'overstates 2025 revenue by €24.5m'],
+  rowNL: [FL, 'data/raw/gl_NL01.csv', 'NL01-2025-002820,2,2025-03-06,4000,0.00,7495.46,EUR,C030'],
+  rowDE: [FL, 'data/raw/gl_DE01.csv', 'DE01-2025-003936,2,13.03.2025,4000,"0,00","8428,00",EUR,C006'],
+  rowPL: [FL, 'data/raw/gl_PL01.csv', 'PL01-2025-001952,2,2025-03-14,4000 ,0.00,38678.27,PLN,C002'],
+  gate: [FL, R, '| One of 7,394 invoices removed, on Databricks | build failed, published tables unchanged |'],
+  tests46: [FL, R, 'marts + 46 tests'],
+  first: [FL, R, '| 36/43 |'],
+  after: [FL, R, '| 57/58 |'],
+  heldout: [FL, R, '| 14/15 |'],
+  refuse: [FL, R, '| 16/16 |'],
+  cost100: [FL, R, '| $0.04 |'],
+  missed: [FC, R, '| Missed escalations | **0 of 48** | **0 of 48** |'],
+  needless: [FC, R, '| Escalated without need | 11 of 12 | 8 of 12 |'],
+  risk: [FC, R, '| Risk rated correctly | 70% | 87% |'],
+  action: [FC, R, '| Action category correct* | 77% | 78% |'],
+  rescored: [FC, R, '*62% and 63% as first scored.'],
+  costcase: [FC, R, '| Cost per case | $0.005 | $0.016 |'],
+  wrongly: [FC, R, '| Invoices cleared that should not have been | **0** |'],
+  untouched: [FC, R, '| Cleared without a person | 23% (78) |'],
+  invPrinted: [FC, INV, '1,666.043095 − 1,648.00 = +18.043095   →   +1.09%'],
+  invPO: [FC, INV, '359.700407   ÷ 4 PCE per BOX'],
+  invInv: [FC, INV, '416.510774   ÷ 4 PCE per BOX'],
+  invResidual: [FC, INV, '+56.810367 per piece  (+15.79%)'],
+  invTotal: [FC, INV, '+46,811.74 EUR'],
+  gibberish: [DX, R, '9ig]bYgg IYj]Yk'],
+  hitsBefore: [DX, R, '| Company and year selected, before | 0.34 | 0.60 | 0.75 |'],
+  hitsAfter: [DX, R, '| Company and year selected, after | **0.55** | **0.77** | **0.92** |'],
+  ocr: [DX, R, '950 of about 11,000 pages'],
+  path1: [PP, R, '| Cases on the single most common variant | 50,286 (**20.0%**) |'],
+  path50: [PP, R, '| Variants needed for 50% of cases | 7 |'],
+  path90: [PP, R, '| Variants needed for 90% of cases | 232 |'],
+  path99: [PP, R, '| Variants needed for 99% of cases | 9,456 |'],
+  touchless: [PP, R, '(the STP rate) | 116,174 (**63.2%**) |'],
+  rework: [PP, R, 'Rework adds a **19.6-day** median penalty'],
+  cited: [PP, R, '**100% of 186 citations** across two models'],
+  priced: [PP, R, 'longer narratives at 3.5x the price'],
+  srmFailed: [PP, R, '| SRM: Transfer Failed (E.Sys.) | 42 | 304.7d | +233.4d |'],
+  srmDeleted: [PP, R, '| SRM: Deleted | 103 | 170.1d | +98.8d |'],
+  blockPO: [PP, R, '| Block Purchase Order Item | 163 | 149.9d | +78.7d |'],
+  cancelInv: [PP, R, '| Cancel Invoice Receipt | 5,909 | 128.3d | +57.1d |'],
+  changeAppr: [PP, R, '| Change Approval for Purchase Order | 1,933 | 120.0d | +48.7d |'],
+  changeQty: [PP, R, '| Change Quantity | 12,742 | 101.0d | +29.8d |'],
+  changePrice: [PP, R, '| Change Price | 9,036 | 93.2d | +21.9d |'],
+  removeBlock: [PP, R, '| Remove Payment Block | 50,522 | 90.1d | +18.8d |'],
+  ...Object.fromEntries(
+    months.flatMap(([m, good, naive]) => [
+      [`good-${m}`, [FL, SEED, `${m},governed_revenue_eur,${good}`]],
+      [`naive-${m}`, [FL, SEED, `${m},naive_revenue,${naive}`]],
+    ]),
+  ),
+};

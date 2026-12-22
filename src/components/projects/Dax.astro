@@ -1,0 +1,203 @@
+---
+import Project from '../Project.astro';
+import Flow from '../Flow.astro';
+import Tick from '../Tick.astro';
+
+const hits = [
+  { label: 'First passage', before: 34, after: 55 },
+  { label: 'Top three', before: 60, after: 77 },
+  { label: 'Top eight', before: 75, after: 92 },
+];
+---
+
+<Project
+  id="dax-intelligence"
+  title="DAX annual report search"
+  links={[
+    { label: 'Read recorded answers', href: 'https://morichtereur.github.io/dax-dashboard/' },
+    { label: 'Code', href: 'https://github.com/morichtereur/dax-intelligence' },
+  ]}
+  stack={['Python', 'ChromaDB', 'BM25', 'sentence-transformers', 'Anthropic API', 'Streamlit']}
+>
+  <p class="lead">
+    A search over 30 annual reports from 15 DAX companies that answers with company and page. For a
+    while it could not read two of them, and nothing told me.
+  </p>
+
+  <figure class="glyphs">
+    <figcaption>The same two words in a report whose font has no usable character table</figcaption>
+    <dl>
+      <dt>On the page</dt>
+      <dd>Business Review</dd>
+      <dt>In the index</dt>
+      <dd class="bad"><span>9ig]bYgg IYj]Yk</span><Tick of="gibberish" /></dd>
+    </dl>
+  </figure>
+
+  <p>
+    BASF 2024 and Mercedes-Benz 2024 were stored like this. My first evaluation only asked whether
+    the right company came back, and it did, from the other year’s report. Once I tested for the
+    page that holds the answer, all eight questions on those two reports failed. Now every page is
+    checked for readability, and 950 of about 11,000<Tick of="ocr" /> went through text recognition.
+  </p>
+
+  <figure class="hits">
+    <figcaption>
+      Where the right passage turned up, for 53 questions with company and year selected. Hollow is
+      before the fixes<Tick of="hitsBefore" />, solid is after<Tick of="hitsAfter" />.
+    </figcaption>
+    <div class="scale">
+      {
+        hits.map((h) => (
+          <>
+            <span class="lab">{h.label}</span>
+            <span class="line" style={`--a:${h.before}%;--b:${h.after}%`}>
+              <i class="run" />
+              <i class="dot a" />
+              <i class="dot b" />
+              <span class="n na">{h.before}%</span>
+              <span class="n nb">{h.after}%</span>
+            </span>
+          </>
+        ))
+      }
+    </div>
+  </figure>
+
+  <h4>If the reports do not support an answer, the model is not asked</h4>
+  <p>
+    A minimum closeness between question and passages decides whether the search goes on. After
+    writing, every citation is checked against the passages the model was given. Sending whole PDFs through a citations API would be more precise, but each report would first have to be trimmed by
+    hand. Here a new report only has to be dropped into a folder.
+  </p>
+  <Flow
+    caption="From question to memo"
+    steps={[
+      { kind: 'step', name: 'Search twice', note: 'By keyword and by meaning' },
+      { kind: 'step', name: 'Re-rank', note: 'Both result lists together' },
+      { kind: 'gate', name: 'Enough support?', note: 'Closeness to the question', stop: 'No: the search ends here' },
+      { kind: 'model', name: 'Write the memo', note: 'With company and page' },
+      { kind: 'step', name: 'Check citations', note: 'Unmatched ones are marked' },
+    ]}
+  />
+
+  <h4>What this does not show</h4>
+  <p>
+    The scores cover keyword search only. The full search with both methods has not been scored
+    yet. I wrote the questions while fixing these problems, so they catch regressions but are not
+    an independent benchmark.
+  </p>
+</Project>
+
+<style>
+  .glyphs dl {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    margin-top: 1rem;
+    border-block: 1px solid var(--color-border);
+    padding-block: 0.75rem;
+  }
+
+  .glyphs dt {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .glyphs dd {
+    margin: 0;
+    font-size: clamp(1.625rem, 1rem + 2.6vw, 2.75rem);
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .glyphs .bad span {
+    color: var(--color-stop);
+  }
+
+  .glyphs .bad :global(.tick) {
+    font-size: 1.25rem;
+  }
+
+  .scale {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    row-gap: 0.25rem;
+    margin-top: 1.25rem;
+    align-items: center;
+  }
+
+  .line {
+    position: relative;
+    display: block;
+    height: 2.75rem;
+    background: linear-gradient(var(--color-border), var(--color-border)) 0 50% / 100% 1px no-repeat;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .run {
+    position: absolute;
+    top: calc(50% - 1px);
+    left: var(--a);
+    width: calc(var(--b) - var(--a));
+    height: 2px;
+    background: var(--color-accent);
+  }
+
+  .dot {
+    position: absolute;
+    top: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  .a {
+    left: var(--a);
+  }
+
+  .b {
+    left: var(--b);
+    background: var(--color-accent);
+  }
+
+  .n {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: var(--text-sm);
+    background: var(--color-bg);
+    padding-inline: 0.25rem;
+  }
+
+  .na {
+    right: calc(100% - var(--a) + 10px);
+    color: var(--color-text-secondary);
+  }
+
+  .nb {
+    left: calc(var(--b) + 10px);
+    font-weight: 620;
+  }
+
+  @media (max-width: 34rem) {
+    .glyphs dl,
+    .scale {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .glyphs dd + dt {
+      margin-top: 0.5rem;
+    }
+
+    .line {
+      height: 2rem;
+      margin-bottom: 0.5rem;
+      margin-right: 2.25rem;
+    }
+  }
+</style>

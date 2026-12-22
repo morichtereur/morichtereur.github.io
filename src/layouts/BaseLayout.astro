@@ -1,25 +1,23 @@
 ---
-import { Font } from 'astro:assets';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { NAME, LINKEDIN_URL, GITHUB_URL } from '../consts';
+import fontUrl from '../assets/fonts/archivo-latin.woff2?url';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
-const title = 'Moritz Richter — Finance Transformation & AI, Zürich';
+interface Props {
+  title?: string;
+}
+
+const { title = `${NAME}, AI systems for finance` } = Astro.props;
 const description =
-  'Finance transformation consultant in Zürich, working across GBS, operating models, performance management and applied AI. I use data and AI to diagnose, quantify and improve finance operations — process mining, transformation business cases and retrieval over financial reporting.';
+  'Finance transformation consultant in Zürich. Projects in applied AI and data for finance, on public or synthetic data, each with its architecture, measured results and limits.';
 
 // Unfurlers resolve nothing: a relative og:image is dropped and the card
 // renders blank, so these have to be absolute. `site` is set in astro.config.mjs.
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-cover.png', Astro.site);
-
-// The meta description is written for a search result, which shows more of it
-// than a LinkedIn card does. This is the same claim inside the length a card
-// will actually render.
-const socialDescription =
-  'Case studies in finance transformation and applied AI — process mining, GBS location and operating-model studies, driver-based forecasting, and retrieval over financial reporting. Every project runs on public or synthetic data.';
 
 // Structured data for name searches. Kept to what the page itself already
 // states — no employer, no email (scrapers read this before people do).
@@ -40,6 +38,7 @@ const personSchema = JSON.stringify({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -50,7 +49,7 @@ const personSchema = JSON.stringify({
     <meta property="og:site_name" content={NAME} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={socialDescription} />
+    <meta property="og:description" content={description} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:type" content="image/png" />
@@ -58,17 +57,15 @@ const personSchema = JSON.stringify({
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Moritz Richter — Zürich, finance transformation and AI. I use data and AI to diagnose, quantify, and improve finance operations."
+      content="Moritz Richter. I design and build AI systems for finance, and measure where they fail."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={socialDescription} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <script type="application/ld+json" set:html={personSchema} />
-    <Font cssVariable="--font-archivo" preload />
-    <Font cssVariable="--font-source-serif" preload />
-    <Font cssVariable="--font-plex-mono" />
+    <script is:inline type="application/ld+json" set:html={personSchema} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -77,26 +74,5 @@ const personSchema = JSON.stringify({
       <slot />
     </main>
     <Footer />
-    <script>
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('js-reveal-enabled');
-
-        const observer = new IntersectionObserver(
-          (entries, obs) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
-        );
-
-        document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
-      }
-    </script>
   </body>
 </html>

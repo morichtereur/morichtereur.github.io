@@ -1,0 +1,181 @@
+---
+import Project from '../Project.astro';
+import Flow from '../Flow.astro';
+import Results from '../Results.astro';
+import Tick from '../Tick.astro';
+---
+
+<Project
+  id="finance-control-agent"
+  title="Finance control agent"
+  links={[
+    { label: 'Open the review queue', href: 'https://morichtereur.github.io/finance-close-control-agent/' },
+    { label: 'Code', href: 'https://github.com/morichtereur/finance-close-control-agent' },
+  ]}
+  stack={['Python', 'AWS Bedrock', 'LangChain', 'LlamaIndex', 'Pydantic', 'Next.js']}
+>
+  <p class="lead">
+    An invoice arrives with a unit price 1.09%<Tick of="invPrinted" /> above the order. That is
+    inside the 2% tolerance, so a simple match would pay it. It is in fact €46,811.74<Tick of="invTotal" />{' '}
+    too high.
+  </p>
+
+  <figure>
+    <figcaption>Invoice INV-00166, worked through by code. Synthetic data, prices in euros.</figcaption>
+    <div class="scroll" tabindex="0" role="region" aria-label="Price comparison for invoice INV-00166">
+      <table class="calc">
+        <thead>
+          <tr><td></td><th scope="col">Order</th><th scope="col">Invoice</th><th scope="col">Difference</th></tr>
+        </thead>
+        <tbody>
+          <tr class="lure"><th scope="row">List price per box, as printed</th><td>1,648.00</td><td>1,666.04</td><td>+1.09%</td></tr>
+          <tr><th scope="row">Less 2.4%</th><td>1,608.45</td><td>none</td><td></td></tr>
+          <tr><th scope="row">Less 7.37%</th><td>1,489.91</td><td>none</td><td></td></tr>
+          <tr><th scope="row">Less 3.43%</th><td>1,438.80</td><td>none</td><td></td></tr>
+          <tr class="sum"><th scope="row">Net price per piece, four to a box</th><td>359.70<Tick of="invPO" /></td><td>416.51<Tick of="invInv" /></td><td>+15.79%<Tick of="invResidual" /></td></tr>
+          <tr class="total"><th scope="row">On 824 pieces</th><td></td><td></td><td>46,811.74</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+  <p>
+    The supplier had dropped three discounts and raised the list price slightly. Finding that is
+    arithmetic, so code does it. The model comes in afterwards, to classify the exception, explain
+    it and cite the policy.
+  </p>
+
+  <h4>The model can ask for a review but cannot cancel one</h4>
+  <p>
+    Who has to look is decided by rules. Low confidence from the model adds a reviewer. High
+    confidence never removes one. That makes the system overcautious: the better of the two models
+    still escalated 8 of the 12<Tick of="needless" /> cases labelled harmless.
+  </p>
+  <Flow
+    caption="How an exception is handled"
+    steps={[
+      { kind: 'step', name: 'Match', note: 'Prices, quantities, tolerances' },
+      { kind: 'step', name: 'Find the policy', note: 'Only if something is off' },
+      { kind: 'model', name: 'Classify and cite', note: 'Risk, reason, proposal' },
+      {
+        kind: 'gate',
+        name: 'Routing rules',
+        note: 'Written in code',
+        stop: 'Risky or unclear: a named person decides',
+      },
+      { kind: 'step', name: 'Clear or propose', note: 'A person approves proposals' },
+    ]}
+  />
+
+  <Results
+    caption="Two models on the same cases"
+    cols={['Haiku 4.5', 'Sonnet 4.5']}
+    rows={[
+      { label: 'Required escalations missed', values: ['0 of 48', '0 of 48'], of: 'missed' },
+      { label: 'Risk rated correctly', values: ['70%', '87%'], of: 'risk' },
+      {
+        label: 'Proposed action correct',
+        note: '62% and 63% before I corrected three wrong test labels',
+        noteOf: 'rescored',
+        values: ['77%', '78%'],
+        of: 'action',
+      },
+      { label: 'Cost per case', values: ['$0.005', '$0.016'], of: 'costcase' },
+    ]}
+  />
+  <p class="after">
+    On 334 invoices, none was cleared that should not have been<Tick of="wrongly" />, and 23%<Tick of="untouched" />{' '}
+    were cleared without a person.
+  </p>
+
+  <h4>What this does not show</h4>
+  <p>
+    How it would score on a real ledger. The test labels come from the scenarios that generated the
+    data. The proposed action is wrong about one time in five, which is why it stays a proposal.
+    Sign-in, monitoring and data retention are missing for production.
+  </p>
+</Project>
+
+<style>
+  .scroll {
+    margin-top: 1rem;
+    overflow-x: auto;
+  }
+
+  .calc {
+    width: 100%;
+    min-width: 33rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .calc th,
+  .calc td {
+    padding: 0.4rem 0 0.4rem 1.25rem;
+    text-align: right;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .calc tbody th {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .calc thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-text);
+  }
+
+  .calc thead td {
+    border-bottom: 1px solid var(--color-text);
+  }
+
+  .calc tr:nth-child(n + 2):nth-child(-n + 4) td:nth-child(3) {
+    color: var(--color-text-secondary);
+    font-stretch: 88%;
+  }
+
+  .lure td:last-child {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-stop);
+    text-decoration-thickness: 1.5px;
+  }
+
+  .sum > * {
+    border-top: 1px solid var(--color-text);
+  }
+
+  .calc .sum > *,
+  .calc .total > * {
+    font-weight: 620;
+  }
+
+  /* A total gets a double rule underneath, as in any ledger. */
+  .total td:last-child {
+    border-bottom: 4px double var(--color-text);
+  }
+
+  @media (max-width: 40rem) {
+    .calc {
+      min-width: 0;
+      font-size: 0.9375rem;
+      font-stretch: 84%;
+    }
+
+    .calc th,
+    .calc td {
+      padding-left: 0.625rem;
+    }
+
+    .calc tbody th {
+      white-space: normal;
+      line-height: 1.3;
+    }
+  }
+
+  .after {
+    margin-top: 1.25rem;
+  }
+</style>

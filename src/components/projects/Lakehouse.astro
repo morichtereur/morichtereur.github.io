@@ -1,0 +1,301 @@
+---
+import Project from '../Project.astro';
+import Flow from '../Flow.astro';
+import Results from '../Results.astro';
+import Tick from '../Tick.astro';
+import { months } from '../../data/claims.mjs';
+
+const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const H = 200;
+const max = 10;
+const bars = months.map(([, good, naive], i) => ({
+  name: names[i],
+  x: 34 + i * 58,
+  good: (Number(good) / 1e6 / max) * H,
+  naive: (Number(naive) / 1e6 / max) * H,
+  excess: ((Number(naive) - Number(good)) / 1e6).toFixed(1),
+}));
+const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).toFixed(1);
+---
+
+<Project
+  id="finance-lakehouse"
+  title="Finance lakehouse with a release gate"
+  links={[
+    { label: 'Code and test reports', href: 'https://github.com/morichtereur/finance-lakehouse' },
+  ]}
+  stack={['Databricks', 'Unity Catalog', 'dbt', 'DuckDB', 'MLflow', 'GitHub Actions']}
+>
+  <p class="lead">
+    Three offices send their ledgers in three dialects. Add the files up as they are and 2025
+    revenue comes out €24.5m<Tick of="overstated" /> too high. No query fails and no warning
+    appears. This pipeline refuses to publish data that does not reconcile.
+  </p>
+
+  <figure class="rows">
+    <figcaption>One March 2025 revenue line from each office, as exported. The data is synthetic.</figcaption>
+    <dl>
+      <dt>Amsterdam</dt>
+      <dd>
+        <code>2025-03-06, 4000, 0.00, <b>7495.46</b>, EUR</code>
+        <span>The clean one<Tick of="rowNL" /></span>
+      </dd>
+      <dt>Hamburg</dt>
+      <dd>
+        <code>13.03.2025, 4000, "0,00", <b>"8428,00"</b>, EUR</code>
+        <span>Decimal comma. The same line is in the file twice, on lines 9,712 and 17,782<Tick of="rowDE" /></span>
+      </dd>
+      <dt>Kraków</dt>
+      <dd>
+        <code>2025-03-14, 4000 , 0.00, <b>38678.27</b>, PLN</code>
+        <span>Not euros, and a stray space after the account number<Tick of="rowPL" /></span>
+      </dd>
+    </dl>
+  </figure>
+
+  <figure class="chart">
+    <figcaption>
+      Group revenue 2025, in € million. Solid is correct: {sum(1)} for the year. Hatched is what
+      appears when the files are simply added up: {sum(2)}.
+    </figcaption>
+    <div class="scroll" tabindex="0" role="region" aria-label="Chart: group revenue 2025 by month">
+      <svg viewBox="0 0 740 262" role="img" aria-label="Monthly bars. The files added up overstate every month by 1.5 to 3.6 million euros, most in March, when Hamburg was loaded twice.">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#a83a24" stroke-width="1.6"></line>
+          </pattern>
+        </defs>
+        {[0, 5, 10].map((v) => (
+          <g>
+            <line x1="26" x2="734" y1={224 - (v / max) * H} y2={224 - (v / max) * H} stroke={v ? '#d9dfd9' : '#13201b'} stroke-width="1" />
+            <text x="18" y={228 - (v / max) * H} text-anchor="end">{v}</text>
+          </g>
+        ))}
+        {bars.map((b) => (
+          <g>
+            <rect x={b.x} y={224 - b.good} width="38" height={b.good} fill="#13201b" />
+            <rect x={b.x + 0.5} y={224 - b.naive} width="37" height={b.naive - b.good} fill="url(#hatch)" stroke="#a83a24" stroke-width="1" />
+            <text class="x" x={b.x + 19} y={216 - b.naive} text-anchor="middle">+{b.excess}</text>
+            <text x={b.x + 19} y="243" text-anchor="middle">{b.name}</text>
+          </g>
+        ))}
+        <text class="x" x="169" y="52" text-anchor="middle">Hamburg loaded twice</text>
+      </svg>
+    </div>
+  </figure>
+
+  <h4>Nothing is published until all 46 tests pass</h4>
+  <p>
+    New tables are built where no report can see them. If a single check fails, the reports keep
+    the last good version. I tested this on Databricks by deleting one of 7,394 customer invoices<Tick of="gate" />.
+    You can replay it here.
+  </p>
+  <Flow
+    id="gate-flow"
+    caption="From source files to published tables"
+    steps={[
+      { kind: 'step', name: 'Nine source files', note: 'Ledgers, invoices, rates' },
+      { kind: 'step', name: 'Staging', note: 'Dates, currency, duplicates' },
+      { kind: 'step', name: 'Audit tables', note: 'Not visible to reports' },
+      { kind: 'gate', name: '46 tests', note: 'All must pass' },
+      { kind: 'step', name: 'Four published tables', note: 'Updated' },
+    ]}
+  >
+    <div class="replay" hidden>
+      <button type="button">Delete one invoice</button>
+      <p aria-live="polite">A replay of the test. Nothing runs in the background.</p>
+    </div>
+  </Flow>
+
+  <h4>The agent may not write SQL or figures</h4>
+  <p>
+    You can ask why receivables moved in the third quarter. A language model picks from ten fixed
+    queries and writes the sentence with placeholders. Code fills in the figures and checks them. The price is that it has to
+    refuse whatever those ten queries do not cover. Letting it write SQL would answer more
+    questions, but I could not check the answers the same way.
+  </p>
+  <Flow
+    caption="From question to answer"
+    steps={[
+      { kind: 'model', name: 'Choose queries', note: 'Up to three of ten' },
+      { kind: 'step', name: 'Run them', note: 'Published tables only' },
+      { kind: 'model', name: 'Write the text', note: 'Placeholders, no figures' },
+      {
+        kind: 'gate',
+        name: 'Fill in and check',
+        note: 'Figures, periods, direction',
+        stop: 'After three failed tries it lists the figures without the text',
+      },
+      { kind: 'step', name: 'Answer' },
+    ]}
+  />
+
+  <Results
+    caption="How the agent did"
+    rows={[
+      { label: 'Questions right on the first run', values: ['36 of 43'], of: 'first' },
+      {
+        label: 'After fixes, on a larger set',
+        note: 'Including 14 of 15 questions held out from the fixes',
+        noteOf: 'heldout',
+        values: ['57 of 58'],
+        of: 'after',
+      },
+      { label: 'Refused when it should refuse', values: ['16 of 16'], of: 'refuse' },
+      { label: 'Model cost for 100 questions, list price', values: ['$0.04'], of: 'cost100' },
+    ]}
+  />
+
+  <h4>What this does not show</h4>
+  <p>
+    How it behaves at scale, or on data that is dirty in ways I did not plant. I ran the evaluation
+    once and wrote the held-out questions myself. In the one miss, the agent compared July with
+    September instead of June with September. The figures were real, the period was wrong.
+  </p>
+</Project>
+
+<script>
+  const flow = document.querySelector('#gate-flow');
+  const box = flow?.querySelector<HTMLElement>('.replay');
+  const button = box?.querySelector('button');
+  const status = box?.querySelector('p');
+  if (flow && box && button && status) {
+    const note = (i: number) => flow.querySelectorAll<HTMLElement>('.note')[i];
+    const texts = [note(3).textContent, note(4).textContent];
+    box.hidden = false;
+    button.addEventListener('click', () => {
+      const shut = flow.classList.toggle('shut');
+      note(3).textContent = shut ? 'Receivables do not match the ledger' : texts[0];
+      note(4).textContent = shut ? 'Unchanged, last good version' : texts[1];
+      button.textContent = shut ? 'Put it back' : 'Delete one invoice';
+      status.textContent = shut
+        ? 'The build fails and publishing is skipped.'
+        : 'All tests pass and the tables are published.';
+    });
+  }
+</script>
+
+<style>
+  dl {
+    margin-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  dl,
+  dd {
+    display: grid;
+  }
+
+  dl {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  dt,
+  dd {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  dd {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    margin: 0;
+    align-items: baseline;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.875rem;
+  }
+
+  code b {
+    font-weight: 700;
+  }
+
+  dd span {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  .scroll {
+    margin-top: 1rem;
+    overflow-x: auto;
+  }
+
+  svg {
+    width: 100%;
+    min-width: 40rem;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--color-text-secondary);
+  }
+
+  svg .x {
+    fill: var(--color-stop);
+  }
+
+  .replay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .replay[hidden] {
+    display: none;
+  }
+
+  .replay p {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  button {
+    min-width: 11.5rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-text);
+    border-radius: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  @media (max-width: 70rem) {
+    dd {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.25rem;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dt {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    dd {
+      padding-top: 0.2rem;
+    }
+
+    code {
+      font-size: 0.8125rem;
+    }
+  }
+</style>

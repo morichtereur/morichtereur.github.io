@@ -1,84 +1,70 @@
 ---
-import { NAME, EMAIL } from '../consts';
+import Monogram from './Monogram.astro';
+import { NAME } from '../consts';
 ---
 
-<header class="site-header">
-  <div class="inner">
-    <span class="wordmark">{NAME}</span>
+<header>
+  <div class="wrap inner">
+    <a class="home" href="/"><Monogram /><span>{NAME}</span></a>
     <nav aria-label="Primary">
-      <a href="#case-studies">Case Studies</a>
-      <a href={`mailto:${EMAIL}`}>Contact</a>
+      <a href="/#projects">Projects</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#contact">Contact</a>
     </nav>
   </div>
 </header>
 
 <style>
-  /* The nav floats as a detached glass bar instead of owning a full-width
-     strip: fixed, inset from the edges, frosted over whatever passes under
-     it — the viridian band at the top, white paper once the page scrolls.
-     The hero clears it with its own top padding. */
-  .site-header {
-    position: fixed;
-    top: var(--space-3);
-    left: 0;
-    right: 0;
+  header {
+    position: sticky;
+    top: 0;
     z-index: 50;
-    padding-inline: var(--space-3);
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .inner {
-    max-width: var(--content-width-wide);
-    margin-inline: auto;
-    min-height: 3.25rem;
-    padding-inline: var(--space-5);
+    min-height: var(--nav-height);
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-6);
-    background: rgba(255, 255, 255, 0.68);
-    -webkit-backdrop-filter: blur(14px) saturate(1.5);
-    backdrop-filter: blur(14px) saturate(1.5);
-    border: 1px solid rgba(18, 26, 23, 0.08);
-    border-radius: 0.75rem;
-    box-shadow: 0 8px 24px rgba(18, 26, 23, 0.07);
+    gap: 1rem;
   }
 
-  /* No frost, no translucency — a browser that cannot blur gets a solid bar
-     rather than text floating over text. */
-  @supports not (backdrop-filter: blur(1px)) {
-    .inner {
-      background: rgba(255, 255, 255, 0.96);
-    }
-  }
-
-  .wordmark {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 620;
+    color: var(--color-text);
+    text-decoration: none;
   }
 
   nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5);
+    gap: clamp(1rem, 3vw, 2rem);
   }
 
   nav a {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    color: var(--color-text-secondary);
+    padding-block: 0.625rem;
+    font-size: var(--text-sm);
+    color: var(--color-text);
     text-decoration: none;
-    padding-block: var(--space-2);
-    transition: color var(--duration-fast) var(--ease-standard);
   }
 
-  nav a:hover,
-  nav a:focus-visible {
+  nav a:hover {
     color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* The monogram carries the name on a phone; the h1 area repeats it. */
+  @media (max-width: 34rem) {
+    .home span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 </style>

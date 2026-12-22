@@ -10,6 +10,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-height) + 1.5rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -20,34 +21,48 @@ html {
 
 body {
   background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-family: var(--font-serif);
+  color: var(--color-text);
+  font-family: var(--font);
   font-size: var(--text-base);
-  line-height: var(--leading-normal);
+  line-height: 1.55;
   min-height: 100dvh;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
-html,
-body {
-  overflow-x: hidden;
+h1,
+h2,
+h3 {
+  font-stretch: 104%;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 img,
-picture,
 svg {
   display: block;
   max-width: 100%;
 }
 
 a {
-  color: inherit;
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
 }
 
 ::selection {
-  background: var(--color-accent-muted);
-  color: var(--color-text-primary);
+  background: #cfe3db;
 }
 
 :focus-visible {
@@ -55,44 +70,65 @@ a {
   outline-offset: 3px;
 }
 
-/* Skip link: visually hidden until focused */
+.wrap {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
 .skip-link {
   position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
+  top: 0.5rem;
+  left: 0.5rem;
   z-index: 100;
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  color: var(--color-text-primary);
+  padding: 0.5rem 1rem;
+  background: #fff;
   border: 1px solid var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  transform: translateY(-150%);
-  transition: transform var(--duration-fast) var(--ease-standard);
+  transform: translateY(-200%);
 }
 
 .skip-link:focus-visible {
-  transform: translateY(0);
+  transform: none;
 }
 
-/* Anchor targets sit under the sticky nav */
-.section {
-  scroll-margin-top: var(--nav-height);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* Scroll reveal: content is visible by default; JS opts sections into the
-   pre-reveal hidden state, so a script failure never hides content. */
-@media (prefers-reduced-motion: no-preference) {
-  html.js-reveal-enabled [data-reveal] {
-    opacity: 0;
-    transform: translateY(1rem);
-    transition:
-      opacity var(--duration-reveal) var(--ease-standard),
-      transform var(--duration-reveal) var(--ease-standard);
+figcaption {
+  max-width: 46rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+@media print {
+  body {
+    font-size: 10.5pt;
   }
 
-  html.js-reveal-enabled [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
+  body > header,
+  .skip-link,
+  .replay {
+    display: none !important;
+  }
+
+  article header {
+    position: static !important;
+  }
+
+  figure,
+  table {
+    break-inside: avoid;
+  }
+
+  h3,
+  h4 {
+    break-after: avoid;
   }
 }

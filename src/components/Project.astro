@@ -1,0 +1,127 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  stack: string[];
+  links: { label: string; href: string }[];
+}
+
+const { id, title, stack, links } = Astro.props;
+---
+
+<article id={id}>
+  <div class="wrap grid">
+    <header>
+      <h3>{title}</h3>
+      <ul class="links">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href}>
+                {l.label}
+                <span class="visually-hidden">: {title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="stack">{stack.join(', ')}</p>
+    </header>
+    <div class="body"><slot /></div>
+  </div>
+</article>
+
+<style>
+  article {
+    border-top: 1px solid var(--color-text);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+    padding-block: 3rem 5rem;
+  }
+
+  header {
+    position: sticky;
+    top: calc(var(--nav-height) + 2rem);
+    align-self: start;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .links {
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-block;
+    padding-block: 0.3rem;
+  }
+
+  .stack {
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+    font-stretch: 88%;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .body > :global(.lead) {
+    font-size: var(--text-lead);
+    line-height: 1.42;
+    letter-spacing: -0.008em;
+  }
+
+  .body > :global(p) {
+    max-width: var(--measure);
+  }
+
+  .body > :global(p + p) {
+    margin-top: 0.9rem;
+  }
+
+  .body > :global(h4) {
+    margin: 2.75rem 0 0.6rem;
+    font-size: 1.1875rem;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .body > :global(figure) {
+    margin-block: 2.5rem;
+  }
+
+  @media (max-width: 56rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 2rem 3.5rem;
+      row-gap: 1.75rem;
+    }
+
+    header {
+      position: static;
+    }
+
+    h3 {
+      font-size: 1.75rem;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+    }
+
+    .stack {
+      margin-top: 0.5rem;
+    }
+  }
+</style>

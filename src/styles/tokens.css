@@ -1,72 +1,44 @@
+/* One family at two widths: Archivo, slightly expanded for headings, normal
+   for everything else. Self-hosted, so the build needs no font service. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('../assets/fonts/archivo-latin.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light;
 
-  /* Color — "Ledger" on white paper: ink with a green cast, one accent.
-     The ground is white so the band and the exhibits carry the colour;
-     surface is a faint green-grey tint for panels and tags. Viridian is the
-     signal colour and is reserved for things that carry meaning:
-     scored-through marks, metrics, link affordances. */
+  /* Green marks checks and links. Red is only used where a check stops
+     something, so it always means "blocked". */
   --color-bg: #ffffff;
-  --color-surface: #f4f6f1;
-  --color-border: #dee2da;
-  --color-border-strong: #848b81;
-  --color-text-primary: #121a17;
-  --color-text-secondary: #59635e;
+  --color-surface: #f3f6f3;
+  --color-border: #d9dfd9;
+  --color-text: #13201b;
+  --color-text-secondary: #4f5c56;
   --color-accent: #146b54;
   --color-accent-hover: #0d4c3b;
-  --color-accent-muted: rgba(20, 107, 84, 0.14);
-  --color-noise: #c5c9bf;
+  --color-stop: #a83a24;
 
-  /* The band — the hero's deep-viridian ground. Same family as the accent,
-     taken down to where bone type can sit on it. The on-band roles mirror the
-     page roles: text, secondary text, hairline, and a light viridian that does
-     on the band what the accent does on the paper. */
-  --color-band: #113a2e;
-  --color-band-text: #eef0e9;
-  --color-band-text-secondary: rgba(238, 240, 233, 0.72);
-  --color-band-line: rgba(238, 240, 233, 0.28);
-  --color-band-accent: #8fd0b9;
+  /* The ground is the grey of the photo studio. */
+  --color-band: #333233;
+  --color-band-text: #f6f5f4;
+  --color-band-text-secondary: #c9c7c8;
 
-  /* Typography — grotesque display over serif body, inverting the usual
-     pairing; mono carries anything that is data rather than prose. */
-  --font-display: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, 'Times New Roman', serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 
-  --text-xs: 0.75rem; /* 12px — mono labels, tags */
-  --text-sm: 0.875rem; /* 14px — nav, captions */
-  --text-base: 1.0625rem; /* 17px — body */
-  --text-lg: 1.1875rem; /* 19px */
-  --text-xl: 1.5rem; /* 24px — card titles */
-  --text-3xl: clamp(2.5rem, 7.5vw, 5rem); /* hero h1 */
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-h1: clamp(2.125rem, 1.35rem + 2.5vw, 3.5rem);
 
-  --leading-tight: 1.02;
-  --leading-snug: 1.28;
-  --leading-normal: 1.6;
-
-  --tracking-tight: -0.035em;
-  --tracking-label: 0.1em;
-
-  /* Spacing (4px base) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-
-  /* Layout */
-  --content-width: 46rem;
-  --content-width-wide: 64rem;
-  /* Clearance for the floating nav: its top offset plus the bar. Only scroll
-     margins consume this — the bar is fixed and owns no flow space. */
-  --nav-height: 4.75rem;
-
-  /* Motion */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 150ms;
-  --duration-reveal: 600ms;
+  --measure: 40rem;
+  --page: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --nav-height: 4rem;
 }

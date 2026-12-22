@@ -1,0 +1,184 @@
+---
+export type Step = {
+  /** model: a language model acts. gate: code that can stop the flow. */
+  kind: 'step' | 'model' | 'gate';
+  name: string;
+  note?: string;
+  /** Gates only: what happens when the check fails. */
+  stop?: string;
+};
+
+interface Props {
+  caption: string;
+  steps: Step[];
+  id?: string;
+}
+
+const { caption, steps, id } = Astro.props;
+---
+
+<figure class="flow" id={id}>
+  <figcaption>{caption}</figcaption>
+  <ol style={`--n: ${steps.length}`}>
+    {
+      steps.map((s) => (
+        <li class={s.kind}>
+          <span class="mark" aria-hidden="true" />
+          <div class="text">
+            <p class="name">
+              {s.name}
+              {s.kind === 'model' && <span class="visually-hidden"> (language model)</span>}
+              {s.kind === 'gate' && <span class="visually-hidden"> (check that can stop the flow)</span>}
+            </p>
+            {s.note && <p class="note">{s.note}</p>}
+            {s.stop && <p class="stop">{s.stop}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <slot />
+</figure>
+
+<style>
+  /* A track with stations. Squares are code, circles are a language model, and
+     a gate is a bar across the track. Left to right on wide screens, top to
+     bottom on narrow ones. The .shut state is used by the lakehouse replay. */
+  .flow {
+    --bar: 2.75rem;
+    --mark: 0.75rem;
+    --track: var(--color-text);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-top: calc(var(--bar) + 0.375rem);
+  }
+
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--bar) / 2 - 0.75px);
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: var(--track);
+  }
+
+  .mark {
+    position: absolute;
+    top: calc((var(--bar) - var(--mark)) / 2);
+    left: 0;
+    width: var(--mark);
+    height: var(--mark);
+    background: var(--color-text);
+  }
+
+  .model .mark {
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  .gate .mark {
+    top: 0;
+    width: 0.4375rem;
+    height: var(--bar);
+    background: var(--color-accent);
+  }
+
+  .text {
+    padding-right: 1rem;
+  }
+
+  .name {
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .gate .name {
+    color: var(--color-accent);
+  }
+
+  .note,
+  .stop {
+    margin-top: 0.2rem;
+    font-size: var(--text-sm);
+    font-stretch: 90%;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+  }
+
+  .stop {
+    margin-top: 0.6rem;
+    color: var(--color-stop);
+  }
+
+  .flow:global(.shut) .gate .mark {
+    background: var(--color-stop);
+  }
+
+  .flow:global(.shut) .gate .name {
+    color: var(--color-stop);
+  }
+
+  .flow:global(.shut) .gate::before {
+    background: repeating-linear-gradient(90deg, var(--color-stop) 0 4px, transparent 4px 9px);
+  }
+
+  .flow:global(.shut) .gate + li .mark {
+    background: var(--color-bg);
+    box-shadow: inset 0 0 0 1.5px var(--color-text-secondary);
+  }
+
+  @media (max-width: 56rem) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 1.25rem;
+    }
+
+    li {
+      padding: 0 0 1.25rem 2.75rem;
+    }
+
+    li:last-child {
+      padding-bottom: 0;
+    }
+
+    li:not(:last-child)::before {
+      top: 0.25rem;
+      left: calc(0.875rem - 0.75px);
+      width: 1.5px;
+      height: 100%;
+    }
+
+    .flow:global(.shut) .gate::before {
+      background: repeating-linear-gradient(180deg, var(--color-stop) 0 4px, transparent 4px 9px);
+    }
+
+    .mark {
+      top: 0.25rem;
+      left: calc(0.875rem - var(--mark) / 2);
+    }
+
+    .gate .mark {
+      top: 0.375rem;
+      left: 0;
+      width: 1.75rem;
+      height: 0.4375rem;
+    }
+
+    .text {
+      padding-right: 0;
+    }
+  }
+</style>

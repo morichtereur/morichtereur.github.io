@@ -2,7 +2,7 @@
 
 Source for my personal site — [morichtereur.github.io](https://morichtereur.github.io/).
 
-A single static page: what I work on, a set of case studies, and a way to reach me.
+A single static page: what I work on, selected projects, and a way to reach me.
 Built with Astro, deployed to GitHub Pages by the workflow in
 `.github/workflows/deploy.yml` on every push to `main`.
 
@@ -27,38 +27,38 @@ that render it.
 |---|---|
 | Name, email, social links | `src/consts.ts` |
 | Page title, meta description, social card | `src/layouts/BaseLayout.astro` |
-| Headline and positioning | `src/components/Hero.astro` |
-| Case studies | `caseStudies` array in `src/pages/index.astro` |
-| Case study groups and their order | `groups` array in `src/pages/index.astro` |
-| Design tokens — colour, type, spacing | `src/styles/tokens.css` |
+| Headline and introduction | `src/components/Hero.astro` |
+| The four selected projects | `src/components/projects/` |
+| The "More projects" list | `src/data/more.ts` |
+| Experience and education | `src/pages/index.astro` |
+| Design tokens (colour, type, spacing) | `src/styles/tokens.css` |
 
-### Adding a case study
+### Figures and their sources
 
-Append an object to `caseStudies`. `CaseStudyCard` reads:
+A green tick next to a figure links to the line it comes from. The list is in
+`src/data/claims.mjs`: repository, file and the exact text. After changing a figure
+or a source repository, run
 
-| Field | Required | What it is |
-|---|---|---|
-| `title` | yes | Card heading |
-| `summary` | yes | One plain sentence saying what the thing is |
-| `data` | yes | Where the data came from, in a few words |
-| `group` | yes | `gbs`, `operations` or `intelligence` — must match a `key` in `groups` |
-| `problem` | yes | Why it exists |
-| `build` | yes | What was built |
-| `stack` | yes | Array of strings, rendered as tags |
-| `metricValue` / `metricLabel` | yes | The outcome figure and its caption |
-| `implication` | yes | The "so what" |
-| `featured` | no | `true` renders the card at full depth; without it the long-form fields fold behind a "Full case study" disclosure |
-| `repoUrl` | no | Source repository |
-| `demoUrl` | no | A deployed, working version |
-| `figure` | no | `{ src, alt, caption, blend? }` — `src` is an imported image; `blend` multiplies a white-background chart onto the paper |
-| `signal` | no | `{ total, signal }` — renders the mark field |
+```sh
+npm run check:figures
+```
 
-A card whose `group` matches no key in `groups` is silently dropped, since the
-page renders group by group.
+It looks every entry up on GitHub, fails if one is gone, and writes permanent links
+and the date to `src/data/sources.json`. It checks that the page matches the
+repositories. It cannot tell whether a project's own result is right.
+
+### Diagrams
+
+`Flow.astro` draws an architecture from a list of steps. `kind: 'model'` is a
+language model and `kind: 'gate'` is a check in code that can stop the flow. Use
+`gate` only where the code really stops.
+
+`moritz-wide.jpg` is the studio portrait with its plain backdrop continued to the
+left. The typeface is Archivo (SIL Open Font License), in `src/assets/fonts`.
 
 ## Interactive dashboards
 
-Six case studies link to a live dashboard served from this site under
+Six projects link to a live dashboard served from this site under
 `public/`. Each is a single self-contained HTML file that is built and published
 in its own project repository and vendored in here, so serving it costs one copy
 and no build step. The one exception is the Finance Data Foundation dashboard,

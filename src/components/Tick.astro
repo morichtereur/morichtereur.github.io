@@ -1,0 +1,29 @@
+---
+// The auditor's tick: this figure was found in that file.
+import data from '../data/sources.json';
+
+interface Props {
+  of: string;
+}
+
+const { of } = Astro.props;
+const href = (data.sources as Record<string, string>)[of];
+if (!href) throw new Error(`No source for "${of}". Add it to claims.mjs and run npm run check:figures.`);
+const file = href.replace(/.*\/blob\/[0-9a-f]+\//, '').replace('?plain=1', '').replace('#L', ', line ');
+---
+
+<a class="tick" href={href} title={`Source: ${file}`} aria-label={`Source: ${file}`}>&nbsp;&nbsp;&nbsp;&nbsp;</a>
+
+<style>
+  .tick {
+    padding-block: 0.4em;
+    text-decoration: none;
+    font-weight: 400;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 7.8c1.3.9 2.2 2.2 3 4C6.2 7.3 8.7 3.9 12.8 1.4' fill='none' stroke='%23146b54' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E")
+      58% 48% / min(0.72em, 0.9rem) no-repeat;
+  }
+
+  .tick:hover {
+    background-color: #dcebe4;
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import Tick from './Tick.astro';
+
+interface Props {
+  caption: string;
+  cols?: string[];
+  rows: { label: string; note?: string; noteOf?: string; values: string[]; of: string }[];
+}
+
+const { caption, cols, rows } = Astro.props;
+---
+
+<table>
+  <caption>{caption}</caption>
+  {
+    cols && (
+      <thead>
+        <tr>
+          <td />
+          {cols.map((c) => (
+            <th scope="col">{c}</th>
+          ))}
+          <td />
+        </tr>
+      </thead>
+    )
+  }
+  <tbody>
+    {
+      rows.map((r) => (
+        <tr>
+          <th scope="row">
+            {r.label}
+            {r.note && (
+              <small>
+                {r.note}
+                {r.noteOf && <Tick of={r.noteOf} />}
+              </small>
+            )}
+          </th>
+          {r.values.map((v) => (
+            <td colspan={cols && r.values.length === 1 ? cols.length : undefined}>{v}</td>
+          ))}
+          <td class="t">
+            <Tick of={r.of} />
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    margin-top: 2.75rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  caption {
+    padding-bottom: 0.75rem;
+    text-align: left;
+    font-size: 1.1875rem;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--color-border);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th,
+  td {
+    padding: 0.55rem 0;
+    vertical-align: baseline;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  td,
+  thead th {
+    padding-left: 1.5rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  tbody td {
+    font-weight: 600;
+  }
+
+  td.t {
+    width: 1.75rem;
+    padding-left: 0.5rem;
+  }
+
+  small {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 34rem) {
+    td,
+    thead th {
+      padding-left: 0.875rem;
+    }
+  }
+</style>

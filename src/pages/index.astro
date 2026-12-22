@@ -1,580 +1,243 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import Section from '../components/Section.astro';
-import CaseStudyCard from '../components/CaseStudyCard.astro';
-import Icon from '../components/Icon.astro';
-import explorerShot from '../assets/intelligence-explorer.png';
-import variantCoverage from '../assets/p2p-variant-coverage.png';
-import bcDashboard from '../assets/gbs-bc-dashboard.png';
-import daxAnswer from '../assets/dax-intelligence-answer.png';
-import agenticMix from '../assets/gbs-agentic-mix.png';
-import fpaForecastError from '../assets/fpa-forecast-error.png';
-import fccaControlReview from '../assets/fcca-control-review.png';
-import locationDashboard from '../assets/gbs-location-dashboard.png';
-import tomDashboard from '../assets/gbs-tom-dashboard.png';
-import fdfDashboard from '../assets/fdf-dashboard.png';
-import deckpilotShot from '../assets/deckpilot-exec-summary.png';
-
-// This array is not the page order. Each card declares a `group`, and the
-// `groups` array below decides which groups render and in what order; within a
-// group the cards keep the order they have here. A card whose `group` matches
-// no key renders nowhere, so the two lists have to stay in step.
-const caseStudies = [
-  {
-    title: 'GBS Location Selection',
-    summary:
-      'Ranks the cities where finance shared-services work is genuinely advertised, on seven pillars of public data \u2014 and refuses to rank the ones the evidence cannot tell apart.',
-    data: 'Public job postings, ILOSTAT earnings and employment, World Bank governance indicators, Eurostat regional accounts.',
-    group: 'gbs',
-    problem:
-      'A location study arrives as three cities and a weighted scorecard. The weights were agreed in a workshop, and the weights are what chose the three cities \u2014 so the ranking inherits the room\u2019s assumptions instead of testing them.',
-    build:
-      "The first version rested on a sample searched for ‘finance operations’ and similar. Only 13% of those 2,159 postings carried any shared-services or capability-centre signal — the pillar meant to describe GBS was describing retained finance nine times out of ten. The population is now fetched for the delivery model instead, and every posting passes two independent classifiers. Eleven cities are scored on seven pillars of public data, then re-ranked 10,000 times across every defensible weighting, resampling each input inside its own measured error. Cities the draws cannot separate share a band rather than being given invented positions: seven of the fifty-five city pairs finish closer than 65/35. Ten further locations are priced on the five pillars that reach them and never ranked, because the two built from job postings stop at the feed’s country list.",
-    stack: ['Python', 'NumPy', 'DuckDB', 'Matplotlib', 'JavaScript', 'pytest'],
-    metricValue: '13%',
-    metricLabel: 'of the original sample was actually GBS or GCC work \u2014 the rest was retained finance',
-    implication:
-      'Restricting the population changes which city leads: Warsaw dominated Poland on the broad sample because it is the largest finance job market, while Kraków leads on GBS and GCC work because it is the largest shared-services one. The ablation matters more than the ranking it produced — removing each pillar in turn shows that for a transactional hub the answer is a cost ranking wearing six other pillars, every one of which can be deleted without moving the shortlist, while five of seven move the judgment one.',
-    repoUrl: 'https://github.com/morichtereur/gbs-location-selection',
-    demoUrl: 'https://morichtereur.github.io/location-dashboard/',
-    figure: {
-      src: locationDashboard,
-      alt: 'The location dashboard in use. A headline reads \u201c5 cities finish level at the top\u201d; a toggle switches between a transactional hub and a judgment centre; seven sliders set the weight on cost, talent, governance, capability, overlap, durability and employer depth. The ranked exhibit shows Mumbai, Chennai, Pune, Bangalore and Hyderabad sharing band one, each with a flag, its posting count and its top-three frequency, and Pozna\u0144 opening band two.',
-      caption:
-        'The tool as it runs. Move a weight and the ranking, the bands and the sentence above them all move with it \u2014 and cities the draws cannot separate keep sharing a band instead of trading places.',
-      blend: true,
-    },
-  },
-  {
-    title: 'GBS Target Operating Model',
-    summary:
-      'Prices how often purchase-to-pay work crosses between delivery units, solves the assignment to proven optimality — and reports a price and a set of bands rather than a target operating model.',
-    data: 'The same public SAP event log, plus the public wage panel and posting classifier from the two upstream studies.',
-    group: 'gbs',
-    problem:
-      'A target operating model arrives as four columns on a slide — retained, captive, provider, automated — with the activities sorted into them by the people whose functions are being sorted. The expensive part is not where an activity sits. It is how often work crosses between columns, and nobody in the room has measured which activities actually follow each other.',
-    build:
-      'Measured the crossings from the same 1.6M-event SAP log: 498 directly-follows pairs across 11,973 variants, of which 681,352 transitions are priced once repeats and unavoidable vendor or system steps are excluded and reported. OR-Tools CP-SAT then assigns 29 activities to one delivery model and one city, proven optimal at every price, under four declared constraints — segregation of duties ported from the Finance Control Agent, minimum viable site size, contact coverage, and a cap on judgment work in a measured transactional hub. Both metrics were fixed in writing before the solve ran, and automation is allowed only where the log already shows an activity running in batch: Clear Invoice is 194,393 events with zero batch, so the model does not automate it — the log has to show the capability first.',
-    stack: ['Python', 'OR-Tools CP-SAT', 'DuckDB', 'LLM API', 'pytest'],
-    metricValue: '13 of 29',
-    metricLabel: 'positions the cost model actually decides — the other 16 are ties, left blank rather than filled in',
-    implication:
-      'Concentrating purchase-to-pay pays only above USD 3.38 per handoff — the top half of the range declared before the sweep ran, not the middle of it. At the declared price of USD 1.50 the crossings already cost 1.85× the wage bill they coordinate, so the four-column slide is taking a position on a number larger than the one it optimises. Contact coverage — that somebody can answer a supplier inside their working day — is then worth more than the entire labour-arbitrage argument: remove it and 28 of 29 activities move and the bill falls by about half a million dollars. And retained is empty at every price, because no constraint in the brief required authority over company spend to sit inside the company — if that matters, it belongs in the constraint set, and the tool makes the omission visible.',
-    repoUrl: 'https://github.com/morichtereur/gbs-tom-assignment',
-    demoUrl: 'https://morichtereur.github.io/tom-dashboard/',
-    figure: {
-      src: tomDashboard,
-      alt: 'The target-operating-model tool in use. A headline reads “What a handoff costs decides the operating model”; an answer panel states that concentrating purchase-to-pay pays only above USD 3.38 per handoff, near the top edge of the range the study will defend, and that cost decides 13 of the 29 positions while the other 16 are ties left undecided. Below it a slider sets what one handoff costs, currently USD 1.50, with the defensible range and the 3.38 tipping point marked on the track.',
-      caption:
-        'The tool as it runs. Every stop on the slider is a price the model was actually solved at, so nothing on the page is an assignment the solver did not produce.',
-      blend: true,
-    },
-  },
-  {
-    title: 'FP&A Decision Intelligence Accelerator',
-    summary:
-      'A driver-based forecast for adidas that ranks which drivers deserve management attention, backtested against two years of the company\u2019s own guidance.',
-    data: 'adidas AG published annual reports and guidance.',
-    group: 'operations',
-    problem:
-      'FP&A review cycles reliably produce analysis and much less reliably produce decisions. The pack lands, the variances are explained, the sensitivity table is admired — and the meeting ends without anyone naming which exposure is worth the next thirty minutes, who owns it, or what would have to change for the answer to move.',
-    build:
-      "A driver-based forecast for adidas, built from published filings, backtested against two vintages: FY2023\u2192FY2024 and FY2024\u2192FY2025, each using the initial guidance from the prior year's report rather than a figure revised part-way through the year it describes. On top of it, a decision layer. Each driver's financial exposure is computed by re-running the forecast across its plausible range, then ranked against two declared judgements — how firm the assumption is, and whether management can move it inside the year. Low controllability caps a driver at Monitor however large it is, because attention is a budget and should be spent where it converts. The engine is separated from the client: drivers, scenarios, thresholds and mappings live in configuration, a second client with materially different economics runs on the same code, and a third can be stood up from a spreadsheet without touching it.",
-    stack: ['Python', 'NumPy', 'FastAPI', 'Next.js', 'LLM API', 'pytest', 'Vitest'],
-    metricValue: '\u20ac900m',
-    metricLabel:
-      'working-capital release the FY2024 forecast missed \u2014 the largest error contributor in both backtest years, in opposite directions',
-    implication:
-      "The ranking and the backtest agree, and neither was tuned to the other: the driver the materiality engine puts first for management attention is the one that has actually broken the forecast, twice. The second vintage also falsified a claim this project had been making. Carrying FY2023's 189% effective tax rate forward \u2014 tax on a near-zero pre-tax result in the write-off year \u2014 made the model look worse than a naive extrapolation on cash. That was the model being wrong, not the method being weak; the rule is guarded now, and the correction is in the repository history rather than quietly removed.",
-    repoUrl: 'https://github.com/morichtereur/fpa-decision-intelligence',
-    demoUrl: 'https://fpa-decision-intelligence.vercel.app/priorities',
-    figure: {
-      src: fpaForecastError,
-      alt: 'Two stacked bar charts on a shared scale, one per backtest vintage. FY2023 to FY2024: naive extrapolation errs 13.9% on revenue, 84.8% on operating profit and 72.2% on free cash flow, against 5.0%, 62.6% and 54.7% for the driver-based forecast. FY2024 to FY2025: naive errs 5.5%, 22.3% and 14.8%, against 3.1%, 14.9% and 3.4%. The driver-based bar is shorter in all six, and the FY2024 misses are several times the FY2025 ones.',
-      caption:
-        'Two vintages, not a track record. The driver-based forecast lands closer on all six metric-year pairs \u2014 a statement about a weak baseline, not about accuracy, since both methods undershot in both years and the FY2024 operating-profit forecast was wrong by 63%.',
-      blend: true,
-    },
-  },
-  {
-    title: 'P2P Process Mining',
-    summary:
-      'Mines a 1.6-million-event purchase-to-pay log to show the path each order actually took, and what the rework costs in days.',
-    data: 'BPI Challenge 2019, a public SAP event log published for research at data.4tu.nl.',
-    group: 'operations',
-    problem:
-      'Every finance transformation deck opens with the same sentence — the process is inefficient and highly manual. Almost nobody can say by how much, or where.',
-    build:
-      'Mined a 1.6M-event SAP purchase-to-pay log covering 251,734 purchase order line items, reconstructing the path each case actually took rather than the one the process documentation describes. Variant analysis, straight-through rate, the cycle-time cost of rework, and which sequence rules the system genuinely enforces versus merely documents.',
-    stack: ['Python', 'DuckDB', 'LLM API', 'Matplotlib'],
-    metricValue: '20%',
-    metricLabel: 'of cases follow the most common path; rework costs 19.6 days',
-    implication:
-      'Cycle time here is an exception problem, not a capacity problem — and the expensive exceptions are not the frequent ones. A programme that targets the loudest rework activity would pick one of the cheapest. Prioritisation has to follow volume times penalty, which is only visible once the log is mined.',
-    repoUrl: 'https://github.com/morichtereur/p2p-process-mining',
-    figure: {
-      src: variantCoverage,
-      alt: 'Cumulative share of cases covered as more process variants are included, on a log-scaled rank axis. The curve rises steeply then flattens: 50% of cases at rank 7, 90% at rank 232, 99% only at rank 9,456.',
-      caption:
-        'Coverage against variant rank. Half the cases sit in seven variants; the last percent needs nine thousand more.',
-      blend: true,
-    },
-  },
-  {
-    title: 'GBS Business Case',
-    summary:
-      'Turns that mined baseline into a shared-services business case, and sorts the remaining uncertainty into a work plan rather than a caveat.',
-    data: 'The same public event log, plus published wage and cost statistics.',
-    group: 'gbs',
-    problem:
-      'A shared-services business case usually rests on numbers guessed in a workshop — automation rate, rework share, handling time — presented as if they were measured.',
-    build:
-      'Built the case on the P2P Process Mining baseline instead: opportunity sizing and discounted cash flows from the measured straight-through rate and rework cost, then a 10,000-draw Monte Carlo across every assumption still uncertain. Each one is tagged whether diligence could resolve it or genuinely cannot yet, so the variance in the answer sorts into a work plan rather than a caveat.',
-    stack: ['Python', 'DuckDB', 'NumPy', 'Matplotlib'],
-    metricValue: '62%',
-    metricLabel: 'of NPV variance comes from assumptions diligence can resolve — the work plan, not the caveat',
-    implication:
-      'At central assumptions the case does not clear the hurdle rate, which is a result rather than a dead end. The uncertainty that decides it is a handling-time study, not a vendor quote — so a week of desk observation moves the answer further than another round of estimating, and the model says which week to spend.',
-    repoUrl: 'https://github.com/morichtereur/gbs-business-case',
-    demoUrl: 'https://morichtereur.github.io/bc-dashboard/',
-    figure: {
-      src: bcDashboard,
-      alt: 'The business-case tool in use, set like a working paper on the site’s bone stock. Under a folio line, a headline reads “One unmeasured number decides this business case”. The verdict at central assumptions is set as one large figure — NPV −€142,931 over five years against a 9% hurdle — over a rule of three supporting figures: 26% odds of a positive NPV across 10,000 Monte Carlo draws, 62% of the variance measurable in a diligence week, and 1.48 measured touches per reworked case.',
-      caption:
-        'The tool as it runs. Every slider spans only the range the study will defend, and the NPV, the Monte Carlo verdict and the diligence plan all recompute as you drag — the model on the page is the model in the repository.',
-      blend: true,
-    },
-  },
-  {
-    title: 'GBS Agentic Shift',
-    summary:
-      'Tests the claim that agentic AI is reshaping the GBS talent pyramid by reading 2,110 live job postings instead of asking practitioners.',
-    data: 'Public job postings across ten markets.',
-    group: 'gbs',
-    problem:
-      'McKinsey argues agentic AI is turning the GBS talent pyramid into a diamond — a shrinking transactional base and a new layer managing the agent force. It is a claim about what work looks like, cited far more often than it is checked.',
-    build:
-      "Read the claim off the labour market instead. Classified 2,110 live GBS and finance-operations postings across ten markets as transactional, judgment or agent-ops — a visible phrase taxonomy carries the headline, an LLM decides only the ambiguous residual, and the classifier's accuracy is measured against a hand-labelled gold set rather than asserted. Splitting by employer is the sharpest cut: captive GBS hires 38% transactional, third-party providers 84%. The base changed employer more than it shrank.",
-    stack: ['Python', 'DuckDB', 'LLM API', 'Matplotlib'],
-    metricValue: '2%',
-    metricLabel: 'of postings ask for agent-ops skills — the diamond is not visible yet',
-    implication:
-      'Workforce plans built on the diamond thesis are ahead of the evidence. The live decision is not agent-ops recruitment but sourcing: a captive function that looks transformed may simply have moved its transactional base to a provider, and only the employer cut separates the two.',
-    repoUrl: 'https://github.com/morichtereur/gbs-agentic-shift',
-    demoUrl: 'https://morichtereur.github.io/agentic-shift-dashboard/',
-    figure: {
-      src: agenticMix,
-      alt: 'A single stacked bar across 2,110 GBS job postings: transactional 44%, judgment 55%, and a thin agent-ops sliver at 2% annotated in orange at the right edge.',
-      caption:
-        'Ten markets, one point-in-time cross-section. A measured 42.9% recall on the agent-ops class makes that 2% a lower bound rather than a ceiling — the classifier reports how wrong it is, so the finding can be read honestly.',
-      blend: true,
-    },
-  },
-  {
-    title: 'Finance Control Agent',
-    summary:
-      'Runs two finance queues \u2014 month-end close and invoice-to-pay \u2014 on deterministic checks, with no language model allowed near arithmetic, matching or a tolerance decision.',
-    data: 'A synthetic ledger generated by the project, plus its own written policy documents.',
-    group: 'operations',
-    problem:
-      'Two finance processes have the same shape. Month-end close raises more exceptions than there are reviewer hours; accounts payable raises more invoice mismatches than there are clerk hours. Most items are benign, a few are not, and the failure mode is not a bad summary — it is money out of the door against a document nobody checked.',
-    build:
-      'Two modules on one auditable spine. Close: eighteen deterministic control checks over a synthetic ledger, policy sections retrieved with document and clause preserved, a validated decision, and a review gate that no model can talk its way past. Invoice-to-pay: twelve deterministic steps ending in a three-way match, with price and quantity normalised on both sides before anything is compared. One rule holds across both — no language model touches arithmetic, matching or a tolerance decision. The module that does the matching imports no provider and cannot call one, and a test asserts it.',
-    stack: ['Python', 'LangChain', 'LlamaIndex', 'AWS Bedrock', 'DuckDB'],
-    metricValue: '€46,812',
-    metricLabel: 'overcharge that a naive three-way match clears as a 1.09% rounding difference',
-    implication:
-      'A vendor quietly drops a discount schedule and lifts the list price. Compare the printed prices and the gap is 1.09% — inside tolerance, so the invoice pays. Normalise both sides to a net price per base unit and it is 15.79%. That arithmetic is code on purpose; the model classifies and cites, it never computes. Across 334 invoices nothing was auto-cleared that should not have been, and across 60 close exceptions nothing requiring review was cleared — on two models, one costing a third of the other.',
-    repoUrl: 'https://github.com/morichtereur/finance-close-control-agent',
-    demoUrl: 'https://morichtereur.github.io/finance-close-control-agent/',
-    figure: {
-      src: fccaControlReview,
-      alt: 'A control review for one exception: a table of the four deterministic checks that fired with their severity, observed value and detail; the risk rating, finding and recommended action; a disposition of HUMAN REVIEW REQUIRED with the three reasons that forced it; and four cited policy sections with relevance scores and source file paths.',
-      caption:
-        'One close exception decided end to end on AWS Bedrock. The checks that fired carry their own thresholds, the disposition names the rule that forced it, and every policy section is quotable back to a file. Real output, typeset; two blocks abridged where marked.',
-      blend: true,
-    },
-  },
-  {
-    title: 'Finance Data Foundation',
-    summary:
-      'Stages three ERP extracts that disagree about everything into one governed, tested data model — and keeps the naive consolidation of the same files as a measured foil.',
-    data: 'A synthetic three-entity ledger — 38,522 journal lines over 24 months — seeded and generated by the project itself.',
-    group: 'operations',
-    problem:
-      'Consolidations fail in two registers. Loud errors — a German date, a decimal comma — crash the query, so they always get fixed. Silent ones — złoty read as euros, an extract job that ran twice — parse cleanly and ship. And even a clean consolidation leaves every report downstream free to define DSO for itself.',
-    build:
-      'Three entity ledgers exported in three deliberate dialects, staged with dbt on DuckDB into one governed model: dates parsed per dialect, currencies converted at monthly rates, the doubled extract deduplicated, every account mapped to a statement line exactly once. Six reconciliations run on every build — journals balance, both subledgers tie to their control accounts, the warehouse inventory snapshot ties to the ledger, every euro of P&L revenue ties to a customer invoice — 45 tests in total, and a red build ships nothing. The naive consolidation of the same files is kept as a dbt model on purpose, so the cost of skipping the staging layer stays measured rather than asserted.',
-    stack: ['Python', 'dbt', 'DuckDB', 'pytest', 'JavaScript'],
-    metricValue: '€24.5m',
-    metricLabel:
-      'phantom FY2025 revenue in the naive consolidation — złoty read as euros plus one March counted twice, both of which parse without a warning',
-    implication:
-      'The errors that survive a consolidation are precisely the ones that parse cleanly, so the defence cannot be a more careful analyst — it has to be a layer where the repair is written once and a test proves it ran. The DSO exhibit makes the quieter half of the argument: whether collections improved or worsened year on year flips with the formula, a 4.2-day spread on the same ledger and month. A KPI without a written definition is three KPIs, and the semantic layer is where the writing happens.',
-    repoUrl: 'https://github.com/morichtereur/morichtereur.github.io/tree/main/finance-data-foundation',
-    demoUrl: 'https://morichtereur.github.io/fdf-dashboard/',
-    figure: {
-      src: fdfDashboard,
-      alt: 'The dashboard’s opening verdict, set like a working paper on the site’s bone stock. A folio line reads “Finance Data Foundation · 3 entities · 38,522 journal lines · 24 months”; the headline says “The expensive errors are the ones that don’t crash”. The verdict figure shows +€24.5m of phantom FY2025 revenue in oxide red, over a rule of three supporting figures: 52% overstatement against the governed figure, a 4.2-day gap between three accepted DSO formulas on the same ledger, and 45 of 45 checks green on the build.',
-      caption:
-        'The page as it is baked. Every figure is read from the built marts by the export script — the model on the page is the model in the repository, and a red dbt build ships nothing.',
-      blend: true,
-    },
-  },
-  {
-    title: 'GBS Intelligence Agent',
-    summary:
-      'Reads 69 public feeds, scores every article for strategic relevance, and puts only the top tier in a Monday brief.',
-    data: 'Public RSS and news feeds from consulting firms, analyst houses and listed companies.',
-    group: 'intelligence',
-    problem:
-      'Market intelligence usually travels through whoever happens to read the right article — which means it arrives unevenly, and often weeks after it could have changed a proposal.',
-    build:
-      'A pipeline that reads 69 feeds across 33 consulting firms, analyst houses and client companies, then has the LLM score every article 1–3 for strategic relevance. Only a 3 reaches the Monday brief; everything below the cut stays searchable in a dashboard.',
-    stack: ['Python', 'LLM API', 'SQLite'],
-    metricValue: '30 of 1,132',
-    metricLabel: 'articles cleared the relevance bar for the Monday brief — everything below the cut stays searchable',
-    implication:
-      'Market awareness stops depending on who happened to read what. The summarising is the least of it — the point is that the filter runs on a Monday whether or not anyone remembers to look, which is the difference between a tool that was built and one that is used.',
-    repoUrl: 'https://github.com/morichtereur/gbs-intelligence-agent',
-    demoUrl: 'https://morichtereur.github.io/gbs-intelligence-agent/',
-    signal: { total: 1132, signal: 30 },
-    figure: {
-      src: explorerShot,
-      alt: 'The Intelligence Explorer dashboard: a data-derived headline reading "Agentic AI leads competitor publishing", then Exhibit 1, a firm-by-theme matrix with firm logos grouped into MBB, Big4 and Accenture clusters and a click-to-filter hint, and the top of Exhibit 2, a signals-per-calendar-week bar strip.',
-      caption:
-        'The Intelligence Explorer — an answer-first headline computed from the week’s data, a firm × theme matrix by cluster, and every signal linked to its source. The live demo runs on verified real publications; client intelligence stays in the private instance.',
-    },
-  },
-  {
-    title: 'DAX Intelligence',
-    summary:
-      'Answers one comparative question across 15 annual reports at once, and will not answer at all without naming the company and page it came from.',
-    data: 'DAX 40 annual reports, as published.',
-    group: 'intelligence',
-    problem:
-      'Answering one comparative question across a set of annual reports means opening every PDF and trusting your memory of what each one said.',
-    build:
-      'Hybrid retrieval across 15 DAX 40 annual reports: BM25 and dense search unioned rather than one re-scoring the other, then a cross-encoder re-ranks the combined pool. Every chunk carries the real page range its text came from rather than an estimate, so a citation resolves to a page that exists. The guardrail is the point — each citation is re-parsed out of the generated prose and checked against the excerpts the model was actually given before the answer is shown, and confidence bands calibrated against this corpus stop a query with no support in it from reaching the model at all. Precision@k, recall@k and a claim-level faithfulness judge are measured rather than asserted.',
-    stack: ['Python', 'ChromaDB', 'BM25', 'sentence-transformers', 'LLM API', 'Streamlit', 'pytest'],
-    metricValue: '15 reports',
-    metricLabel: 'answerable in one query — every citation checked against its source excerpt before it is shown',
-    implication:
-      'Analyst time shifts from finding a passage to judging it. The citation check is what makes that shift safe: an answer carrying a verified page number can go into a client document as it stands, while an unsourced one has to be found by hand anyway — which is the work it was supposed to save.',
-    repoUrl: 'https://github.com/morichtereur/dax-intelligence',
-    demoUrl: 'https://morichtereur.github.io/dax-dashboard/',
-    figure: {
-      src: daxAnswer,
-      alt: 'A synthesised research memo comparing how Siemens and SAP frame AI investment strategy, each claim followed by an inline (Company Year, p.N) citation. Below it a green "VERIFIED — 8/8 citations matched retrieved excerpts exactly" badge, an export button, and the start of an audit trail table listing each retrieved excerpt with its page range and confidence score.',
-      caption:
-        'A real query against the 2025 filings. Every claim carries a page citation, and every citation is checked against the retrieved excerpt before it reaches the screen.',
-    },
-  },
-  {
-    title: 'deckpilot',
-    summary:
-      'Generates a consulting-grade, 21-slide programme status deck from structured data \u2014 every element a native PowerPoint shape, nothing an image.',
-    data: 'A synthetic transformation programme generated by the project itself \u2014 12 sub-streams, 18 RAID items.',
-    group: 'tooling',
-    problem:
-      'A programme status deck is rebuilt by hand every reporting cycle from numbers that already live in a tracker. The hours go to nudging shapes rather than to the judgement the deck exists to carry \u2014 and every manual rebuild is a chance for the deck and the tracker to disagree.',
-    build:
-      'A pipeline with one load-bearing split: content decisions and layout decisions never mix. A validated programme model feeds a spec generator that says what goes on each slide; the theme and layout modules decide where, sized and fitted by a shared shape toolkit. That split is what makes it safe to let a language model touch the deck at all \u2014 the deterministic builder always runs, the LLM overlay is optional and falls back on any failure. A geometry linter checks every slide for off-slide, over-margin and colliding shapes, and `deckpilot demo` runs end to end with no API key.',
-    stack: ['Python', 'python-pptx', 'pydantic', 'LLM API', 'pytest'],
-    metricValue: '21 slides',
-    metricLabel: 'generated end to end \u2014 native shapes, speaker notes, geometry-checked, no API key required',
-    implication:
-      'The deck becomes a build artefact of the programme data instead of a weekly craft project: rerun it and it is current, sort the RAID table and it is a real table, drag a roadmap bar and it moves. The interesting engineering was never the model \u2014 it is that PowerPoint is a fixed canvas, text is not fixed-size, and the library that writes the file can see neither.',
-    repoUrl: 'https://github.com/morichtereur/deckpilot',
-    figure: {
-      src: deckpilotShot,
-      alt: 'The executive summary slide of a generated deck: an overall amber rating, three key messages, and the decisions requested of the steering committee, all rendered as native PowerPoint shapes on a consulting-style layout.',
-      caption:
-        'The executive summary of the demo deck, exactly as `deckpilot demo` writes it \u2014 a real .pptx slide, not a mock-up.',
-    },
-  },
-];
-
-// Each group carries a mark in the site's own stroke style \u2014 wayfinding, not
-// decoration, so the same mark could label the practice on a slide.
-const groups = [
-  {
-    key: 'gbs',
-    icon: 'globe' as const,
-    heading: 'GBS & Shared Services',
-    blurb:
-      'Where to put a finance centre, whether the case for building one holds, and what work it will actually be doing.',
-  },
-  {
-    key: 'operations',
-    icon: 'pulse' as const,
-    heading: 'Finance Operations & Planning',
-    blurb:
-      'Diagnosing a process from its own event log, running the controls that clear a month-end queue, ranking what actually drives a forecast — and the governed data layer that keeps the numbers underneath reconciled by test.',
-  },
-  {
-    key: 'intelligence',
-    icon: 'radar' as const,
-    heading: 'Market & Competitive Intelligence',
-    blurb:
-      'Reading more published material than a person has time for, and answering with the source attached.',
-  },
-  {
-    key: 'tooling',
-    icon: 'layers' as const,
-    heading: 'Delivery Tooling',
-    blurb:
-      'The mechanics of consulting delivery, automated \u2014 starting with the deck.',
-  },
-];
-
-// Cases are numbered in page order, across groups \u2014 a reader or a client can
-// say "case 07" and both people open the same card.
-const orderedTitles = groups.flatMap((g) =>
-  caseStudies.filter((cs) => cs.group === g.key).map((cs) => cs.title),
-);
-const caseNumber = new Map(orderedTitles.map((t, i) => [t, String(i + 1).padStart(2, '0')]));
-const groupCount = new Map(
-  groups.map((g) => [g.key, caseStudies.filter((cs) => cs.group === g.key).length]),
-);
+import Lakehouse from '../components/projects/Lakehouse.astro';
+import ControlAgent from '../components/projects/ControlAgent.astro';
+import Dax from '../components/projects/Dax.astro';
+import Mining from '../components/projects/Mining.astro';
+import { more } from '../data/more';
+import { CV_URL } from '../consts';
 ---
 
 <BaseLayout>
   <Hero />
-  <Section id="case-studies" heading="Case Studies">
-    <nav class="index" aria-label="Case study groups">
-      {
-        groups.map((g) => (
-          <a href={`#${g.key}`}>
-            {g.heading}
-            <span class="count">{groupCount.get(g.key)}</span>
-          </a>
-        ))
-      }
-    </nav>
-    {
-      /* Grouped by what the work does rather than by subject. Some of these
-         replace a number that was asserted in a workshop with one that was
-         measured; the rest carry a decision or a queue that a person could not
-         carry by hand. The subject labels would have sorted them into GBS and
-         not-GBS, which says less.
 
-         The provenance statement renders as a full-bleed band after the first
-         group: the page's one mid-scroll beat, placed where a reader has seen
-         enough cards to ask the question it answers. The intelligence group
-         takes the surface tint so even the white stretches alternate. */
-      groups.map((g, i) => (
-        <>
-          <div class:list={['group', { 'is-tinted': g.key === 'intelligence' }]} id={g.key}>
-            <div class="group-head">
-              <h3>
-                <Icon name={g.icon} />
-                {g.heading}
-              </h3>
-              <p>{g.blurb}</p>
-            </div>
-            {caseStudies
-              .filter((cs) => cs.group === g.key)
-              .map((cs) => (
-                <CaseStudyCard {...cs} index={caseNumber.get(cs.title)} />
-              ))}
-          </div>
-          {i === 0 && (
-            <aside class="provenance-band" aria-label="Data provenance" data-reveal>
-              <svg
-                class="pb-flow"
-                viewBox="0 0 1440 420"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <path d="M0 260 C 360 180, 760 340, 1440 210 L 1440 420 L 0 420 Z" fill="#154437"></path>
-                <path d="M0 340 C 480 260, 980 420, 1440 320 L 1440 420 L 0 420 Z" fill="#0d2f24"></path>
-                <path
-                  d="M0 290 C 380 210, 780 360, 1440 240"
-                  fill="none"
-                  stroke="rgba(238, 240, 233, 0.1)"
-                  stroke-width="1"></path>
-              </svg>
-              <div class="pb-inner">
-                <p>
-                  <strong>Every project here runs on public data</strong> — official
-                  statistics, published annual reports, open job postings, public news
-                  feeds, and one public research dataset. Where a ledger was needed it is
-                  synthetic and generated by the project itself. <strong>No client data
-                  and no engagement material appears anywhere on this site</strong>, and
-                  each case study names its own sources so that is checkable rather than
-                  asserted.
-                </p>
-              </div>
-            </aside>
-          )}
-        </>
-      ))
-    }
-  </Section>
+  <section id="projects">
+    <div class="wrap intro">
+      <h2>Selected projects</h2>
+      <div>
+        <p>
+          No client data and no engagement material appears anywhere on this site.
+        </p>
+        <ul class="key" aria-label="Signs used on this page">
+          <li>
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.8c1.3.9 2.2 2.2 3 4C6.2 7.3 8.700 3.900 12.800 1.400"></path></svg>
+            Opens the line in the repository a figure comes from
+          </li>
+          <li><span class="k-gate"></span>A check in code that can stop the flow</li>
+          <li><span class="k-model"></span>A language model</li>
+          <li><span class="k-step"></span>Code or data</li>
+        </ul>
+      </div>
+    </div>
+    <Lakehouse />
+    <ControlAgent />
+    <Dax />
+    <Mining />
+  </section>
+
+  <section id="more" class="tint">
+    <div class="wrap block">
+      <h2>More projects</h2>
+      <ul class="more">
+        {
+          more.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <p class="links">
+                {p.demo && (
+                  <a href={p.demo}>
+                    Demo<span class="visually-hidden">: {p.title}</span>
+                  </a>
+                )}
+                <a href={p.code}>
+                  Code<span class="visually-hidden">: {p.title}</span>
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="experience" class="wrap block">
+    <h2>Experience</h2>
+    <dl class="cv">
+      <dt>Since 2025</dt>
+      <dd>
+        <h3>Consultant, Business Consulting Finance, EY, Zürich</h3>
+        <p>
+          Lead the record-to-report and acquire-to-retire workstreams in a global shared-services
+          programme. One of 11 AI contacts in EY Consulting Switzerland.
+        </p>
+      </dd>
+      <dt>2024 to 2025</dt>
+      <dd>
+        <h3>Consultant, CFO Excellence Program, EY, Munich</h3>
+        <p>
+          Process handbooks for two finance processes, reporting automation, and a competitive
+          intelligence pipeline that won an internal award.
+        </p>
+      </dd>
+      <dt>Education</dt>
+      <dd>
+        <p>MSc Business Data &amp; AI, Hult International Business School, part-time, 2026 to 2027</p>
+        <p>MSc Business &amp; Economics (Financial Economics), Erasmus University Rotterdam, 2024</p>
+        <p>BA Business Administration, Munich University of Applied Sciences, 2021</p>
+      </dd>
+      <dt>Languages</dt>
+      <dd><p>German (native), English (fluent), Dutch (professional)</p></dd>
+    </dl>
+    <p class="cv-link"><a href={CV_URL}>Full CV (PDF)</a></p>
+  </section>
 </BaseLayout>
 
 <style>
-  /* The provenance band: the page's one beat between the hero and the footer.
-     Full-bleed out of the centred column, the band colour and a quieter echo
-     of the hero's flow sheets, carrying the claim that earns the whole page —
-     said once, on a stage, where a reader four cards in has started to wonder.
-     Each card still names its own sources, so the claim stays checkable. */
-  .provenance-band {
-    position: relative;
-    overflow: hidden;
-    margin-block: var(--space-8);
-    margin-inline: calc(50% - 50vw);
-    background: var(--color-band);
-    color: var(--color-band-text);
-    padding-block: var(--space-8);
+  .block {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
   }
 
-  .pb-flow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  h2 {
+    font-size: var(--text-h2);
   }
 
-  .pb-inner {
-    position: relative;
-    max-width: var(--content-width-wide);
-    margin-inline: auto;
-    padding-inline: var(--space-5);
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1.5rem clamp(2.5rem, 6vw, 5.5rem);
+    padding-block: 4rem 3.5rem;
   }
 
-  .pb-inner p {
-    margin: 0;
-    max-width: 46rem;
-    font-size: var(--text-lg);
-    line-height: 1.6;
-    color: var(--color-band-text-secondary);
-    text-wrap: pretty;
-  }
-
-  .pb-inner strong {
-    font-weight: 600;
-    color: var(--color-band-text);
-  }
-
-  /* Jump marks, not filters. This many cards do not need a control that hides
-     most of them; they need somewhere to land. Sits in the mono register so
-     it reads as navigation rather than as another heading. */
-  .index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    margin-bottom: var(--space-7);
-  }
-
-  .index a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+  .key {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 1.5rem;
+    margin-top: 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    line-height: 1.35;
     color: var(--color-text-secondary);
-    text-decoration: none;
-    border-bottom: 1px solid var(--color-border-strong);
-    padding-bottom: 0.15rem;
-    transition: color 0.15s ease, border-color 0.15s ease;
   }
 
-  /* The count is information a jump mark can carry for free: how much sits
-     behind each label before the reader commits to the jump. */
-  .index .count {
-    color: var(--color-accent);
-    letter-spacing: 0;
+  .key li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.625rem;
+    align-items: center;
   }
 
-  .index a:hover,
-  .index a:focus-visible {
-    color: var(--color-text-primary);
-    border-bottom-color: currentColor;
+  .key svg {
+    width: 0.9rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.9;
+    stroke-linecap: round;
   }
 
-  /* The sticky nav would otherwise cover the heading the link lands on. */
-  .group {
-    scroll-margin-top: calc(var(--nav-height) + var(--space-5));
+  .key span {
+    justify-self: center;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--color-text);
   }
 
-  /* The rule belongs to the group, not the heading: cards now run the full
-     wide measure, and a divider that stopped at the reading measure read as
-     a mistake rather than a margin. */
-  .group {
-    border-top: 1px solid var(--color-border-strong);
-  }
-
-  .group + .group {
-    margin-top: var(--space-8);
-  }
-
-  /* A band edge is already a divider; a rule on top of it doubles up. */
-  .provenance-band + .group,
-  .group.is-tinted,
-  .group.is-tinted + .group {
-    border-top: 0;
-  }
-
-  /* The tint: the same full-bleed breakout as the band, at whisper volume.
-     Padding puts the content back on the column the breakout left. On the
-     tint, an exhibit plate would vanish into its own colour, so plates go
-     white and the blended charts multiply onto white — i.e. stay as printed. */
-  .group.is-tinted {
-    margin-inline: calc(50% - 50vw);
-    padding-inline: calc(50vw - 50%);
-    padding-block: var(--space-7) var(--space-8);
-    background: var(--color-surface);
-  }
-
-  .group.is-tinted :global(.plate),
-  .group.is-tinted :global(.tag) {
+  .key .k-model {
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
     background: #fff;
   }
 
-  .group-head {
-    max-width: 46rem;
-    margin-bottom: var(--space-6);
-    padding-top: var(--space-3);
+  .key .k-gate {
+    width: 0.4375rem;
+    height: 1.375rem;
+    background: var(--color-accent);
   }
 
-  /* The group heading has to read as a level between the section label and a
-     card title: quieter than the card, louder than body copy. Mono small-caps
-     is the section register, so this takes the serif at reading size instead
-     and earns its separation from the rule above rather than from weight. */
-  .group-head h3 {
-    margin: 0;
+  .tint {
+    background: var(--color-surface);
+  }
+
+  .more {
+    margin-top: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .more li {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) 7.5rem;
+    gap: 0.25rem 2rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-top: 1px solid #c9d2cb;
+  }
+
+  .more h3,
+  .cv h3 {
+    font-size: var(--text-base);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+
+  .links {
     display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-family: var(--font-serif);
-    /* Card titles are 24px. A group heading at 22px made the container quieter
-       than its contents, which reads as an accident rather than a level. */
-    font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    color: var(--color-text-primary);
-    text-wrap: balance;
+    gap: 1.25rem;
+    justify-content: flex-end;
   }
 
-  /* The practice mark: stroke icon in the accent, sized to the heading's cap
-     height rather than its em box so the pair reads as one lockup. */
-  .group-head h3 :global(.icon) {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--color-accent);
+  .links a {
+    padding-block: 0.25rem;
   }
 
-  .group-head p {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-    line-height: 1.6;
+  .cv {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 1.5rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .cv dt {
     color: var(--color-text-secondary);
-    text-wrap: pretty;
+  }
+
+  .cv dd {
+    margin: 0;
+    max-width: 44rem;
+  }
+
+  .cv-link {
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 52rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 2.5rem;
+    }
+
+    .more li,
+    .cv {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .key {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .links {
+      justify-content: flex-start;
+    }
+
+    .cv {
+      gap: 0.25rem;
+    }
+
+    .cv dd {
+      margin-bottom: 1.5rem;
+    }
   }
 </style>

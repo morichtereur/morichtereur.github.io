@@ -1,0 +1,263 @@
+---
+import Project from '../Project.astro';
+import Tick from '../Tick.astro';
+
+const rework = [
+  { of: 'removeBlock', name: 'Remove payment block', n: 50522, days: 18.8 },
+  { of: 'changeQty', name: 'Change quantity', n: 12742, days: 29.8 },
+  { of: 'changePrice', name: 'Change price', n: 9036, days: 21.9 },
+  { of: 'cancelInv', name: 'Cancel invoice receipt', n: 5909, days: 57.1 },
+  { of: 'changeAppr', name: 'Change order approval', n: 1933, days: 48.7 },
+  { of: 'blockPO', name: 'Block order item', n: 163, days: 78.7 },
+  { of: 'srmDeleted', name: 'SRM document deleted', n: 103, days: 98.8 },
+  { of: 'srmFailed', name: 'SRM transfer failed', n: 42, days: 233.4 },
+];
+
+const ruler = [
+  { at: 20, paths: '1 path', of: 'path1' },
+  { at: 50, paths: '7 paths', of: 'path50' },
+  { at: 90, paths: '232 paths', of: 'path90' },
+  { at: 99, paths: '9,456 paths', of: 'path99' },
+];
+---
+
+<Project
+  id="p2p-process-mining"
+  title="Purchase-to-pay process mining"
+  links={[{ label: 'Code and findings', href: 'https://github.com/morichtereur/p2p-process-mining' }]}
+  stack={['Python', 'DuckDB', 'Polars', 'NetworkX', 'Anthropic API']}
+>
+  <p class="lead">
+    A process map shows one path from order to payment. In a public log of 251,734 order items, only
+    one item in five took the most common path. There were 11,973 different ones.
+  </p>
+
+  <figure>
+    <figcaption>How many different paths it takes to cover the order items</figcaption>
+    <ol class="ruler">
+      {
+        ruler.map((r) => (
+          <li style={`--at:${r.at}%`}>
+            <b>{r.at}%</b>
+            <span>
+              {r.paths}
+              <Tick of={r.of} />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </figure>
+
+  <h4>The most frequent rework is the cheapest</h4>
+  <p>
+    Items with rework took 19.6 days<Tick of="rework" /> longer at the median. But the step that
+    comes up most, removing a payment block, adds the least. A programme that starts with the
+    loudest problem would start in the wrong place.
+  </p>
+  <figure>
+    <figcaption>Completed items with each rework step, and extra median days compared with items without rework</figcaption>
+    <table class="fly">
+      <thead>
+        <tr><th scope="col">Items</th><th scope="col" class="mid">Rework step</th><th scope="col">Extra days</th></tr>
+      </thead>
+      <tbody>
+        {
+          rework.map((r) => (
+            <tr>
+              <td class="l">
+                <span>{r.n.toLocaleString('en-GB')}</span>
+                <i style={`width:${(r.n / 50522) * 100}%`} />
+              </td>
+              <th scope="row">{r.name}</th>
+              <td class="r">
+                <i style={`width:${(r.days / 233.4) * 100}%`} />
+                <span>
+                  {r.days}
+                  <Tick of={r.of} />
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="small">
+      The last three rows rest on 42 to 163 items, so read the direction and not the exact size.
+      Rework steps overlap, and longer cycle times are not proof of cause.
+    </p>
+  </figure>
+
+  <h4>“Touchless” cannot mean that no person was involved</h4>
+  <p>
+    That was my first definition. It returned 0.0%, because a buyer creates almost every order.
+    Counting items without any rework step instead gives 63.2%<Tick of="touchless" /> of completed
+    items. It is a more useful figure, but someone has to decide which of the 42 activities count
+    as rework.
+  </p>
+
+  <h4>Two models described cases, and every citation was checked</h4>
+  <p>
+    All 186 citations<Tick of="cited" /> pointed to a real event in the log. The larger model cost
+    3.5 times as much<Tick of="priced" /> and was no more accurate here.
+  </p>
+
+  <h4>What this does not show</h4>
+  <p>
+    A comparison between companies: 99.6% of the items belong to a single one. The model test covers
+    12 cases. It proves that a cited event exists, not that every sentence about it is right.
+  </p>
+</Project>
+
+<style>
+  .ruler {
+    position: relative;
+    height: 6.25rem;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A ruler with a graduation every five percent. */
+  .ruler::before {
+    content: '';
+    position: absolute;
+    inset: 2.75rem 0 auto;
+    height: 0.625rem;
+    border-top: 1.5px solid var(--color-text);
+    border-right: 1px solid var(--color-text);
+    background: repeating-linear-gradient(90deg, var(--color-text) 0 1px, transparent 1px 5%);
+  }
+
+  .ruler li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--at);
+    height: 2.75rem;
+    border-right: 2px solid var(--color-accent);
+    text-align: right;
+    line-height: 1.2;
+  }
+
+  .ruler b {
+    position: absolute;
+    top: 0;
+    right: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 620;
+  }
+
+  .ruler span {
+    position: absolute;
+    top: 3.75rem;
+    right: 0;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  /* 90 and 99 percent sit close together, so the last label drops a line. */
+  .ruler li:last-child b {
+    right: auto;
+    left: calc(100% + 0.5rem);
+    display: none;
+  }
+
+  .ruler li:last-child span {
+    top: 5rem;
+  }
+
+  .ruler li:last-child span::before {
+    content: '99%: ';
+    font-weight: 620;
+  }
+
+  .fly {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    table-layout: fixed;
+  }
+
+  .fly thead th {
+    padding-bottom: 0.5rem;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--color-text-secondary);
+    text-align: left;
+  }
+
+  .fly thead th:first-child {
+    text-align: right;
+  }
+
+  .fly thead .mid {
+    width: 15rem;
+    text-align: center;
+  }
+
+  .fly tbody th {
+    padding: 0.35rem 0.75rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .fly td {
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  .fly i {
+    display: inline-block;
+    max-width: calc(100% - 4.75rem);
+    min-width: 1px;
+    height: 0.875rem;
+    vertical-align: -0.1em;
+    background: var(--color-text);
+  }
+
+  .fly .r i {
+    background: var(--color-stop);
+  }
+
+  .fly .l {
+    text-align: right;
+  }
+
+  .fly td span {
+    font-size: var(--text-sm);
+    padding-inline: 0.375rem;
+  }
+
+  .small {
+    max-width: var(--measure);
+    margin-top: 0.75rem;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 34rem) {
+    .fly thead .mid {
+      width: 7.5rem;
+    }
+
+    .fly tbody th {
+      padding-inline: 0.25rem;
+      font-size: var(--text-sm);
+      font-stretch: 88%;
+      line-height: 1.25;
+    }
+
+    .fly i {
+      max-width: calc(100% - 3.9rem);
+    }
+
+    .fly td span {
+      padding-inline: 0.2rem;
+      font-stretch: 85%;
+    }
+  }
+</style>
