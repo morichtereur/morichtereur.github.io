@@ -4,7 +4,11 @@ import Flow from '../Flow.astro';
 import Key from '../Key.astro';
 import Results from '../Results.astro';
 import Tick from '../Tick.astro';
+import { getImage } from 'astro:assets';
+import job from '../../assets/databricks-job.png';
 import { months } from '../../data/claims.mjs';
+
+const shot = await getImage({ src: job, widths: [700, 1100, 1690], format: 'webp', quality: 88 });
 
 const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const H = 200;
@@ -123,6 +127,24 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
       <p aria-live="polite">A replay of the test. Nothing runs in the background.</p>
     </div>
   </Flow>
+
+  <figure class="shot">
+    <figcaption>
+      A normal run with all invoices, on Databricks Free Edition on 22 December 2026. The job loads
+      the files, then builds, tests and publishes, in 2 min 34 s.
+    </figcaption>
+    <a href={job.src}>
+      <img
+        src={shot.src}
+        srcset={shot.srcSet.attribute}
+        sizes="(max-width: 56rem) 100vw, 54rem"
+        width={job.width}
+        height={job.height}
+        loading="lazy"
+        alt="Databricks run history: tasks load_landing and build_test_publish both green, one run, duration 2 minutes 34 seconds, status succeeded. Opens the full-size image."
+      />
+    </a>
+  </figure>
 
   <h4>The agent may not write SQL or figures</h4>
   <p>
@@ -259,6 +281,16 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
   .months,
   .march {
     display: none;
+  }
+
+  .shot a {
+    display: block;
+    margin-top: 1rem;
+  }
+
+  .shot img {
+    width: 100%;
+    height: auto;
   }
 
   .replay {
