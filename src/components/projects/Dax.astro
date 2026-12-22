@@ -4,9 +4,9 @@ import Flow from '../Flow.astro';
 import Tick from '../Tick.astro';
 
 const hits = [
-  { label: 'First passage', before: 34, after: 55 },
-  { label: 'Top three', before: 60, after: 77 },
-  { label: 'Top eight', before: 75, after: 92 },
+  { label: 'First passage', before: 40, after: 64 },
+  { label: 'Top three', before: 72, after: 85 },
+  { label: 'Top eight', before: 91, after: 96 },
 ];
 ---
 
@@ -17,7 +17,7 @@ const hits = [
     { label: 'Read recorded answers', href: 'https://morichtereur.github.io/dax-dashboard/' },
     { label: 'Code', href: 'https://github.com/morichtereur/dax-intelligence' },
   ]}
-  stack={['Python', 'ChromaDB', 'BM25', 'sentence-transformers', 'Anthropic API', 'Streamlit']}
+  stack={['Python', 'ChromaDB', 'BM25', 'Anthropic API', 'Databricks', 'Streamlit']}
 >
   <p class="lead">
     A search over 30 annual reports from 15 DAX companies that answers with company and page. For a
@@ -41,10 +41,16 @@ const hits = [
     checked for readability, and 950 of about 11,000<Tick of="ocr" /> went through text recognition.
   </p>
 
+  <p>
+    The search had a second blind spot. The model that searches by meaning reads only the start of a
+    long passage, so about three quarters of the text never counted. It now reads short pieces. A
+    re-ranking model I had added on top made the results worse, so I removed it.
+  </p>
+
   <figure class="hits">
     <figcaption>
       Where the right passage turned up, for 53 questions with company and year selected. Hollow is
-      before the fixes<Tick of="hitsBefore" />, solid is after<Tick of="hitsAfter" />.
+      the earlier search<Tick of="hitsBefore" />, solid is the rebuilt one<Tick of="hitsAfter" />.
     </figcaption>
     <div class="scale">
       {
@@ -64,28 +70,39 @@ const hits = [
     </div>
   </figure>
 
+  <p>
+    With company and year selected, 51 of the 53<Tick of="daxRight" /> answers were right. Of the two wrong ones, the
+    citation check caught one.
+  </p>
+
   <h4>If the reports do not support an answer, the model is not asked</h4>
   <p>
     A minimum closeness between question and passages decides whether the search goes on. After
-    writing, every citation is checked against the passages the model was given. Sending whole PDFs through a citations API would be more precise, but each report would first have to be trimmed by
+    writing, code checks every citation: was the page retrieved, and does it print the figure? The
+    second check is new. A recorded answer gave a cost of roughly €350 million<Tick of="daxFigure" /> that is on
+    none of the cited pages, and it had been shown as verified. In a test with changed figures, the
+    check catches 86%<Tick of="daxCaught" />.
+  </p>
+  <p>
+    Sending whole PDFs through a citations API would be more precise, but each report would first have to be trimmed by
     hand. Here a new report only has to be dropped into a folder.
   </p>
   <Flow
     caption="From question to memo"
     steps={[
       { kind: 'step', name: 'Search twice', note: 'By keyword and by meaning' },
-      { kind: 'step', name: 'Re-rank', note: 'Both result lists together' },
+      { kind: 'step', name: 'Combine', note: 'By rank in both lists' },
       { kind: 'gate', name: 'Enough support?', note: 'Closeness to the question', stop: 'No: the search ends here' },
       { kind: 'model', name: 'Write the memo', note: 'With company and page' },
-      { kind: 'step', name: 'Check citations', note: 'Unmatched ones are marked' },
+      { kind: 'step', name: 'Check citations', note: 'Pages and figures' },
     ]}
   />
 
   <h4>What this does not show</h4>
   <p>
-    The scores cover keyword search only. The full search with both methods has not been scored
-    yet. I wrote the questions while fixing these problems, so they catch regressions but are not
-    an independent benchmark.
+    I wrote the 53 questions while fixing these problems, so they catch regressions but are not an
+    independent benchmark. The check finds a figure, not its meaning: last year’s value on the same
+    page passes.
   </p>
 </Project>
 
