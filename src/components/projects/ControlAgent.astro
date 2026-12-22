@@ -12,7 +12,7 @@ import Tick from '../Tick.astro';
     { label: 'Open the review queue', href: 'https://morichtereur.github.io/finance-close-control-agent/' },
     { label: 'Code', href: 'https://github.com/morichtereur/finance-close-control-agent' },
   ]}
-  stack={['Python', 'AWS Bedrock', 'LangChain', 'LlamaIndex', 'Pydantic', 'Next.js']}
+  stack={['Python', 'AWS Bedrock', 'Databricks', 'LangChain', 'LlamaIndex', 'Pydantic', 'Next.js']}
 >
   <p class="lead">
     An invoice arrives with a unit price 1.09%<Tick of="invPrinted" /> above the order. That is
@@ -48,8 +48,8 @@ import Tick from '../Tick.astro';
   <h4>The model can ask for a review but cannot cancel one</h4>
   <p>
     Who has to look is decided by rules. Low confidence from the model adds a reviewer. High
-    confidence never removes one. That makes the system overcautious: the better of the two models
-    still escalated 8 of the 12<Tick of="needless" /> cases labelled harmless.
+    confidence never removes one. That makes the system overcautious: of 40 harmless cases built
+    to look suspicious, 9<Tick of="needless" /> still went to a person.
   </p>
   <p>
     I tested this by replacing the model with one that approves everything. My first version let 12 of
@@ -72,22 +72,24 @@ import Tick from '../Tick.astro';
   />
 
   <Results
-    caption="Two models on the same cases"
-    cols={['Haiku 4.5', 'Sonnet 4.5']}
+    caption="Three models on the same cases"
+    cols={['Haiku 4.5', 'Sonnet 4.5', 'gpt-oss-120b']}
     rows={[
-      { label: 'Required escalations missed', values: ['0 of 48', '0 of 48'], of: 'missed' },
-      { label: 'Risk rated correctly', values: ['70%', '87%'], of: 'risk' },
+      { label: 'Required escalations missed', values: ['0 of 48', '0 of 48', '0 of 48'], of: 'missed' },
+      { label: 'Risk rated correctly', values: ['70%', '87%', '80%'], of: 'risk' },
       {
         label: 'Proposed action correct',
-        note: '62% and 63% before I corrected three wrong test labels',
-        noteOf: 'rescored',
-        values: ['77%', '78%'],
+        values: ['77%', '78%', '72%'],
         of: 'action',
       },
-      { label: 'Cost per case', values: ['$0.005', '$0.016'], of: 'costcase' },
+      { label: 'Cost per case', values: ['$0.005', '$0.016', '$0.001'], of: 'costcase' },
     ]}
   />
   <p class="after">
+    For Haiku and Sonnet, the proposed action scored 62% and 63%<Tick of="rescored" /> before I corrected
+    three wrong test labels.
+  </p>
+  <p>
     On 334 invoices, none was cleared that should not have been<Tick of="wrongly" />, and 23%<Tick of="untouched" />{' '}
     were cleared without a person.
   </p>
@@ -95,7 +97,7 @@ import Tick from '../Tick.astro';
   <h4>What this does not show</h4>
   <p>
     How it would score on a real ledger. The test labels come from the scenarios that generated the
-    data. The proposed action is wrong about one time in five, which is why it stays a proposal.
+    data. The proposed action is wrong at least one time in five, which is why it stays a proposal.
     Sign-in, monitoring and data retention are missing for production.
   </p>
 </Project>
