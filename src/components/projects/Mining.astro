@@ -3,14 +3,11 @@ import Project from '../Project.astro';
 import Tick from '../Tick.astro';
 
 const rework = [
-  { of: 'removeBlock', name: 'Remove payment block', n: 50522, days: 18.8 },
-  { of: 'changeQty', name: 'Change quantity', n: 12742, days: 29.8 },
-  { of: 'changePrice', name: 'Change price', n: 9036, days: 21.9 },
-  { of: 'cancelInv', name: 'Cancel invoice receipt', n: 5909, days: 57.1 },
-  { of: 'changeAppr', name: 'Change order approval', n: 1933, days: 48.7 },
-  { of: 'blockPO', name: 'Block order item', n: 163, days: 78.7 },
-  { of: 'srmDeleted', name: 'SRM document deleted', n: 103, days: 98.8 },
-  { of: 'srmFailed', name: 'SRM transfer failed', n: 42, days: 233.4 },
+  { of: 'removeBlock', name: 'Remove payment block', n: 50522, days: 5.4 },
+  { of: 'changeQty', name: 'Change quantity', n: 12742, days: 7.6 },
+  { of: 'changePrice', name: 'Change price', n: 9036, days: 7.9 },
+  { of: 'cancelInv', name: 'Cancel invoice receipt', n: 5909, days: 50.3 },
+  { of: 'debitMemo', name: 'Vendor debit memo', n: 5629, days: 35.7 },
 ];
 
 const ruler = [
@@ -49,14 +46,18 @@ const ruler = [
     </ol>
   </figure>
 
-  <h4>The most frequent rework is the cheapest</h4>
+  <h4>Most of the gap came from the vendors, not from the rework</h4>
   <p>
-    Items with rework took 19.6 days<Tick of="rework" /> longer at the median. But the step that
-    comes up most, removing a payment block, adds the least. A programme that starts with the
-    loudest problem would start in the wrong place.
+    Items with rework took 19.6 days<Tick of="rework" /> longer at the median. That sounds like the
+    cost of rework, and for a while I read it that way. Compared with items of the same vendor, it is
+    6.2 days<Tick of="sameVendor" />. Some vendors are slower anyway and also need more rework.
+  </p>
+  <p>
+    It also changes where to start. On the raw figures, removing payment blocks costs the most days
+    by far. Compared fairly, cancelled invoices cost about as many in total, with a ninth of the items.
   </p>
   <figure>
-    <figcaption>Completed items with each rework step, and extra median days compared with items without rework</figcaption>
+    <figcaption>Completed items with each rework step, and extra days compared with items of the same vendor without rework</figcaption>
     <table class="fly">
       <thead>
         <tr><th scope="col">Items</th><th scope="col" class="mid">Rework step</th><th scope="col">Extra days</th></tr>
@@ -67,11 +68,11 @@ const ruler = [
             <tr>
               <td class="l">
                 <span>{r.n.toLocaleString('en-GB')}</span>
-                <i style={`width:${(r.n / 50522) * 100}%`} />
+                <i style={`--f:${r.n / 50522}`} />
               </td>
               <th scope="row">{r.name}</th>
               <td class="r">
-                <i style={`width:${(r.days / 233.4) * 100}%`} />
+                <i style={`--f:${r.days / 50.3}`} />
                 <span>
                   {r.days}
                   <Tick of={r.of} />
@@ -83,8 +84,8 @@ const ruler = [
       </tbody>
     </table>
     <p class="small">
-      The last three rows rest on 42 to 163 items, so read the direction and not the exact size.
-      Rework steps overlap, and longer cycle times are not proof of cause.
+      Most cancelled invoices also have a debit memo, so the two overlap. Longer cycle times are not
+      proof of cause.
     </p>
   </figure>
 
@@ -211,7 +212,7 @@ const ruler = [
 
   .fly i {
     display: inline-block;
-    max-width: calc(100% - 4.75rem);
+    width: calc((100% - 4.75rem) * var(--f));
     min-width: 1px;
     height: 0.875rem;
     vertical-align: -0.1em;
@@ -252,7 +253,7 @@ const ruler = [
     }
 
     .fly i {
-      max-width: calc(100% - 3.9rem);
+      width: calc((100% - 3.9rem) * var(--f));
     }
 
     .fly td span {
