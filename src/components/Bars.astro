@@ -1,0 +1,65 @@
+---
+interface Props {
+  caption: string;
+  max: number;
+  rows: { label: string; value: number; shown: string; over?: number }[];
+}
+// `over` is the part of the bar that should not be there.
+const { caption, max, rows } = Astro.props;
+---
+
+<figure>
+  <figcaption>{caption}</figcaption>
+  <dl>
+    {
+      rows.map((r) => (
+        <div>
+          <dt>{r.label}</dt>
+          <dd>
+            <i style={`--f:${(r.value - (r.over ?? 0)) / max}`} />
+            {r.over && <i class="over" style={`--f:${r.over / max}`} />}
+            <b class:list={{ wrong: r.over }}>{r.shown}</b>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</figure>
+
+<style>
+  dl {
+    margin-top: 1rem;
+  }
+
+  div + div {
+    margin-top: 1rem;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    margin: 0.25rem 0 0;
+  }
+
+  i {
+    width: calc((100% - 5.5rem) * var(--f));
+    height: 2.25rem;
+    background: var(--color-text);
+  }
+
+  .over {
+    border: 1px solid var(--color-stop);
+    background: repeating-linear-gradient(-45deg, var(--color-stop) 0 1px, transparent 1px 6px);
+  }
+
+  b {
+    margin-left: 0.75rem;
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .wrong {
+    color: var(--color-stop);
+  }
+</style>

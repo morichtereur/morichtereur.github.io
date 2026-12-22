@@ -2,7 +2,8 @@
 
 Source for my personal site — [morichtereur.github.io](https://morichtereur.github.io/).
 
-A single static page: what I work on, selected projects, and a way to reach me.
+A static site: a short front page, and one page per selected project with its
+architecture, results and limits.
 Built with Astro, deployed to GitHub Pages by the workflow in
 `.github/workflows/deploy.yml` on every push to `main`.
 
@@ -28,7 +29,8 @@ that render it.
 | Name, email, social links | `src/consts.ts` |
 | Page title, meta description, social card | `src/layouts/BaseLayout.astro` |
 | Headline and introduction | `src/components/Hero.astro` |
-| The four selected projects | `src/components/projects/` |
+| The four selected projects, short | `src/data/selected.ts` |
+| Their own pages | `src/components/projects/` |
 | The "More projects" list | `src/data/more.ts` |
 | Experience and education | `src/pages/index.astro` |
 | Design tokens (colour, type, spacing) | `src/styles/tokens.css` |

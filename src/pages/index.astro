@@ -1,19 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import Lakehouse from '../components/projects/Lakehouse.astro';
-import ControlAgent from '../components/projects/ControlAgent.astro';
-import Dax from '../components/projects/Dax.astro';
-import Mining from '../components/projects/Mining.astro';
+import Entry from '../components/Entry.astro';
+import Bars from '../components/Bars.astro';
+import { selected } from '../data/selected';
 import { more } from '../data/more';
 import { CV_URL } from '../consts';
 
-const overview = [
-  { id: 'finance-lakehouse', title: 'Finance lakehouse', text: 'One missing invoice out of 7,394 stops publication', value: 'Blocked' },
-  { id: 'finance-control-agent', title: 'Finance control agent', text: 'Required escalations missed', value: '0 of 48' },
-  { id: 'dax-intelligence', title: 'DAX annual report search', text: 'Right passage in the top eight, up from 75%', value: '92%' },
-  { id: 'p2p-process-mining', title: 'P2P process mining', text: 'Order items on the most common path', value: '20%' },
-];
+const [lakehouse, agent, dax, mining] = selected;
 ---
 
 <BaseLayout>
@@ -27,53 +21,51 @@ const overview = [
           My own projects, built in 2026. No client data and no engagement material appears anywhere
           on this site.
         </p>
-        <p class="tick-key">
-          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.8c1.3.9 2.2 2.2 3 4C6.2 7.3 8.700 3.900 12.800 1.400"></path></svg>
-          Opens the line in the repository a figure comes from
-        </p>
       </div>
-      <ul class="overview">
-        {
-          overview.map((o) => (
-            <li>
-              <a href={`#${o.id}`}>{o.title}</a>
-              <span>{o.text}</span>
-              <b>{o.value}</b>
-            </li>
-          ))
-        }
-      </ul>
     </div>
-    <Lakehouse />
-    <ControlAgent />
-    <Dax />
-    <Mining />
-  </section>
 
-  <section id="more" class="tint">
-    <div class="wrap block">
-      <h2>More projects</h2>
-      <ul class="more">
-        {
-          more.map((p) => (
-            <li>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <p class="links">
-                {p.demo && (
-                  <a href={p.demo}>
-                    Demo<span class="visually-hidden">: {p.title}</span>
-                  </a>
-                )}
-                <a href={p.code}>
-                  Code<span class="visually-hidden">: {p.title}</span>
-                </a>
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    <Entry {...lakehouse}>
+      <Bars
+        caption="Group revenue 2025, in € million"
+        max={72}
+        rows={[
+          { label: 'Files simply added up', value: 72, over: 24.5, shown: '72.0' },
+          { label: 'Reconciled and published', value: 47.5, shown: '47.5' },
+        ]}
+      />
+    </Entry>
+
+    <Entry {...agent}>
+      <table class="invoice">
+        <caption>Invoice INV-00166 compared with the order</caption>
+        <tbody>
+          <tr><th scope="row">List price, as printed</th><td>+1.09%</td></tr>
+          <tr><th scope="row">Tolerance for automatic payment</th><td>2%</td></tr>
+          <tr><th scope="row">Real price, after the missing discounts</th><td class="stop">+15.79%</td></tr>
+          <tr class="sum"><th scope="row">Would have been overpaid</th><td>€46,811.74</td></tr>
+        </tbody>
+      </table>
+    </Entry>
+
+    <Entry {...dax}>
+      <figure>
+        <figcaption>53 questions, each with one answer printed in one report</figcaption>
+        <div class="dots" role="img" aria-label="51 answered correctly, 2 not">
+          {Array.from({ length: 53 }, (_, i) => <i class:list={{ miss: i > 50 }} />)}
+        </div>
+      </figure>
+    </Entry>
+
+    <Entry {...mining}>
+      <Bars
+        caption="Extra days for items with rework"
+        max={19.6}
+        rows={[
+          { label: 'Compared with all vendors', value: 19.6, shown: '19.6' },
+          { label: 'Compared within the same vendor', value: 6.2, shown: '6.2' },
+        ]}
+      />
+    </Entry>
   </section>
 
   <section id="experience" class="wrap block">
@@ -107,6 +99,32 @@ const overview = [
     </dl>
     <p class="cv-link"><a href={CV_URL}>Full CV (PDF)</a></p>
   </section>
+
+  <section id="more" class="tint">
+    <div class="wrap block">
+      <h2>More projects</h2>
+      <ul class="more">
+        {
+          more.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <p class="links">
+                {p.demo && (
+                  <a href={p.demo}>
+                    Demo<span class="visually-hidden">: {p.title}</span>
+                  </a>
+                )}
+                <a href={p.code}>
+                  Code<span class="visually-hidden">: {p.title}</span>
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
@@ -122,54 +140,67 @@ const overview = [
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: 1.5rem clamp(2.5rem, 6vw, 5.5rem);
-    padding-block: 4rem 3.5rem;
+    padding-block: 4rem 3rem;
   }
 
   #projects {
     scroll-margin-top: -1.5rem;
   }
 
-  .intro .tick-key {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    margin-top: 0.625rem;
+  .invoice {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .invoice caption {
+    padding-bottom: 0.625rem;
+    text-align: left;
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
 
-  .tick-key svg {
-    flex: none;
-    width: 0.9rem;
-    fill: none;
-    stroke: var(--color-accent);
-    stroke-width: 1.9;
-    stroke-linecap: round;
-  }
-
-  .overview {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .overview li {
-    display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
-    column-gap: clamp(2.5rem, 6vw, 5.5rem);
-    align-items: baseline;
-    padding-block: 0.7rem;
+  .invoice th,
+  .invoice td {
+    padding: 0.55rem 0;
     border-top: 1px solid var(--color-border);
+    text-align: left;
+    font-weight: 400;
   }
 
-  .overview a {
+  .invoice td {
+    padding-left: 1rem;
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .invoice .stop {
+    color: var(--color-stop);
+  }
+
+  .invoice .sum th,
+  .invoice .sum td {
+    border-top-color: var(--color-text);
     font-weight: 600;
   }
 
-  .overview b {
-    font-weight: 620;
-    font-variant-numeric: tabular-nums;
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 0.5rem;
+    max-width: 27rem;
+    margin-top: 1rem;
+  }
+
+  .dots i {
+    aspect-ratio: 1;
+    background: var(--color-text);
+  }
+
+  .dots .miss {
+    border: 2px solid var(--color-stop);
+    background: none;
   }
 
   .tint {
@@ -238,16 +269,6 @@ const overview = [
     .more li,
     .cv {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .overview li {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 1rem;
-    }
-
-    .overview a {
-      grid-column: 1 / -1;
-      padding-block: 0.2rem;
     }
 
     .links {

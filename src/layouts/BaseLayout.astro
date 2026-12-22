@@ -8,11 +8,13 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  description?: string;
 }
 
-const { title = `${NAME}, AI systems for finance` } = Astro.props;
-const description =
-  'Finance transformation consultant in Zürich. Projects in applied AI and data for finance, on public or synthetic data, each with its architecture, measured results and limits.';
+const {
+  title = `${NAME}, AI systems for finance`,
+  description = 'Finance transformation consultant in Zürich. Projects in applied AI and data for finance, on public or synthetic data, each with its architecture, measured results and limits.',
+} = Astro.props;
 
 // Unfurlers resolve nothing: a relative og:image is dropped and the card
 // renders blank, so these have to be absolute. `site` is set in astro.config.mjs.

@@ -105,7 +105,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     <p class="march">In March, Hamburg was loaded twice.</p>
   </figure>
 
-  <h4>Nothing is published until all 65 tests pass</h4>
+  <h2>Nothing is published until all 65 tests pass</h2>
   <p>
     New tables are built where no report can see them. If a single check fails, the reports keep
     the last good version. I tested this on Databricks by deleting one of 7,394 customer invoices<Tick of="gate" />.
@@ -147,7 +147,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     </a>
   </figure>
 
-  <h4>Intercompany differences are found by cause</h4>
+  <h2>Intercompany differences are found by cause</h2>
   <p>
     The three offices also charge each other. In March 2025, Hamburg invoices Kraków, and Kraków
     books it in April. At the end of March, €14,868<Tick of="icLate" /> is open, and in April it is
@@ -155,7 +155,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     reported. Without elimination, 2025 revenue would read €50.1m<Tick of="icElim" /> instead of €47.5m.
   </p>
 
-  <h4>The agent may not write SQL or figures</h4>
+  <h2>The agent may not write SQL or figures</h2>
   <p>
     You can ask why receivables moved in the third quarter. A language model picks from twelve fixed
     queries and writes the sentence with placeholders. Code fills in the figures and checks them. The price is that it has to
@@ -195,7 +195,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     ]}
   />
 
-  <h4>What this does not show</h4>
+  <h2>What this does not show</h2>
   <p>
     How it behaves at scale, or on data that is dirty in ways I did not plant. I ran the evaluation
     once per version and wrote the held-out questions myself. In the latest run, two answers named

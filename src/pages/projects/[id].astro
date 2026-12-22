@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lakehouse from '../../components/projects/Lakehouse.astro';
+import ControlAgent from '../../components/projects/ControlAgent.astro';
+import Dax from '../../components/projects/Dax.astro';
+import Mining from '../../components/projects/Mining.astro';
+import { selected } from '../../data/selected';
+
+export function getStaticPaths() {
+  return selected.map((p, i) => ({
+    params: { id: p.id },
+    props: { project: p, next: selected[(i + 1) % selected.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const Body = {
+  'finance-lakehouse': Lakehouse,
+  'finance-control-agent': ControlAgent,
+  'dax-intelligence': Dax,
+  'p2p-process-mining': Mining,
+}[project.id]!;
+---
+
+<BaseLayout title={`${project.title}, Moritz Richter`} description={project.line}>
+  <div class="wrap top">
+    <a href={`/#${project.id}`}>All projects</a>
+    <p>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.800c1.300.9 2.200 2.200 3 4C6.200 7.300 8.700 3.900 12.800 1.400"></path></svg>
+      opens the line in the repository a figure comes from
+    </p>
+  </div>
+  <Body />
+  <div class="wrap next">
+    <p>Next project</p>
+    <a href={`/projects/${next.id}/`}>{next.title}</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    font-size: var(--text-sm);
+  }
+
+  .top p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-text-secondary);
+  }
+
+  svg {
+    flex: none;
+    width: 0.9rem;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+
+  .next {
+    padding-block: 0 4rem;
+  }
+
+  .next p {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .next a {
+    font-size: var(--text-lead);
+    font-weight: 600;
+  }
+</style>

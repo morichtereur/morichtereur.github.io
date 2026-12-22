@@ -6,13 +6,13 @@ interface Props {
   links: { label: string; href: string }[];
 }
 
-const { id, title, stack, links } = Astro.props;
+const { title, stack, links } = Astro.props;
 ---
 
-<article id={id}>
+<article>
   <div class="wrap grid">
     <header>
-      <h3>{title}</h3>
+      <h1>{title}</h1>
       <ul class="links">
         {
           links.map((l) => (
@@ -49,7 +49,7 @@ const { id, title, stack, links } = Astro.props;
     align-self: start;
   }
 
-  h3 {
+  h1 {
     font-size: 1.5rem;
     line-height: 1.15;
   }
@@ -87,7 +87,7 @@ const { id, title, stack, links } = Astro.props;
     margin-top: 0.9rem;
   }
 
-  .body > :global(h4) {
+  .body > :global(h2) {
     margin: 2.75rem 0 0.6rem;
     font-size: 1.1875rem;
     font-weight: 620;
@@ -110,7 +110,7 @@ const { id, title, stack, links } = Astro.props;
       position: static;
     }
 
-    h3 {
+    h1 {
       font-size: 1.75rem;
     }
 
