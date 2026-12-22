@@ -173,12 +173,13 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     caption="How the agent did"
     rows={[
       { label: 'Questions right on the first run', values: ['36 of 43'], of: 'first' },
+      { label: 'After fixes, on a larger set', values: ['57 of 58'], of: 'after' },
       {
-        label: 'After fixes, on a larger set',
-        note: 'Including 14 of 15 questions held out from the fixes',
+        label: 'Latest run, on the current code',
+        note: 'Including all 14 held-out questions',
         noteOf: 'heldout',
-        values: ['57 of 58'],
-        of: 'after',
+        values: ['56 of 58'],
+        of: 'latest',
       },
       { label: 'Refused when it should refuse', values: ['16 of 16'], of: 'refuse' },
       { label: 'Model cost for 100 questions, list price', values: ['$0.04'], of: 'cost100' },
@@ -188,8 +189,9 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
   <h4>What this does not show</h4>
   <p>
     How it behaves at scale, or on data that is dirty in ways I did not plant. I ran the evaluation
-    once and wrote the held-out questions myself. In the one miss, the agent compared July with
-    September instead of June with September. The figures were real, the period was wrong.
+    once per version and wrote the held-out questions myself. In the latest run, one answer named a
+    cause the data does not show, and one listed the right figure without a sentence. Neither
+    showed a wrong figure.
   </p>
 </Project>
 
