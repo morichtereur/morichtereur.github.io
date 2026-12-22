@@ -1,6 +1,7 @@
 ---
 import Project from '../Project.astro';
 import Flow from '../Flow.astro';
+import Key from '../Key.astro';
 import Results from '../Results.astro';
 import Tick from '../Tick.astro';
 import { months } from '../../data/claims.mjs';
@@ -82,6 +83,21 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
         <text class="x" x="169" y="52" text-anchor="middle">Hamburg loaded twice</text>
       </svg>
     </div>
+    <ul class="months">
+      {
+        bars.map((b) => (
+          <li>
+            <span>{b.name}</span>
+            <span class="bar">
+              <i style={`width:${(b.good / H) * 100}%`} />
+              <i class="extra" style={`width:${((b.naive - b.good) / H) * 100}%`} />
+            </span>
+            <span class="x">+{b.excess}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="march">In March, Hamburg was loaded twice.</p>
   </figure>
 
   <h4>Nothing is published until all 46 tests pass</h4>
@@ -90,6 +106,7 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     the last good version. I tested this on Databricks by deleting one of 7,394 customer invoices<Tick of="gate" />.
     You can replay it here.
   </p>
+  <Key />
   <Flow
     id="gate-flow"
     caption="From source files to published tables"
@@ -239,6 +256,11 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     fill: var(--color-stop);
   }
 
+  .months,
+  .march {
+    display: none;
+  }
+
   .replay {
     display: flex;
     flex-wrap: wrap;
@@ -277,6 +299,56 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     dd {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 0.25rem;
+    }
+  }
+
+  /* Twelve columns do not fit a phone, so the months become rows. */
+  @media (max-width: 45rem) {
+    .chart .scroll {
+      display: none;
+    }
+
+    .months {
+      display: grid;
+      gap: 0.3rem;
+      margin-top: 1rem;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .months li {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr) 2.25rem;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .months .bar {
+      display: flex;
+      height: 1rem;
+    }
+
+    .months i {
+      background: var(--color-text);
+    }
+
+    .months .extra {
+      border: 1px solid var(--color-stop);
+      background: repeating-linear-gradient(45deg, var(--color-stop) 0 1.25px, transparent 1.25px 4px);
+    }
+
+    .months .x {
+      color: var(--color-stop);
+      text-align: right;
+    }
+
+    .march {
+      display: block;
+      margin-top: 0.6rem;
+      font-size: var(--text-sm);
+      color: var(--color-stop);
     }
   }
 

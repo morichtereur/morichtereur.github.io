@@ -1,0 +1,46 @@
+---
+// Explains the marks in Flow.astro. Shown once, above the first diagram.
+---
+
+<ul aria-label="Signs used in the diagrams">
+  <li><span class="step"></span>Code or data</li>
+  <li><span class="model"></span>Language model</li>
+  <li><span class="gate"></span>Check in code that can stop the flow</li>
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  span {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--color-text);
+  }
+
+  .model {
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+
+  .gate {
+    width: 0.4375rem;
+    height: 1.25rem;
+    background: var(--color-accent);
+  }
+</style>

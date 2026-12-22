@@ -7,6 +7,13 @@ import Dax from '../components/projects/Dax.astro';
 import Mining from '../components/projects/Mining.astro';
 import { more } from '../data/more';
 import { CV_URL } from '../consts';
+
+const overview = [
+  { id: 'finance-lakehouse', title: 'Finance lakehouse', text: 'One missing invoice out of 7,394 stops publication', value: 'Blocked' },
+  { id: 'finance-control-agent', title: 'Finance control agent', text: 'Required escalations missed', value: '0 of 48' },
+  { id: 'dax-intelligence', title: 'DAX annual report search', text: 'Right passage in the top eight, up from 75%', value: '92%' },
+  { id: 'p2p-process-mining', title: 'P2P process mining', text: 'Order items on the most common path', value: '20%' },
+];
 ---
 
 <BaseLayout>
@@ -17,18 +24,25 @@ import { CV_URL } from '../consts';
       <h2>Selected projects</h2>
       <div>
         <p>
-          No client data and no engagement material appears anywhere on this site.
+          My own projects, built in 2026. No client data and no engagement material appears anywhere
+          on this site.
         </p>
-        <ul class="key" aria-label="Signs used on this page">
-          <li>
-            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.8c1.3.9 2.2 2.2 3 4C6.2 7.3 8.700 3.900 12.800 1.400"></path></svg>
-            Opens the line in the repository a figure comes from
-          </li>
-          <li><span class="k-gate"></span>A check in code that can stop the flow</li>
-          <li><span class="k-model"></span>A language model</li>
-          <li><span class="k-step"></span>Code or data</li>
-        </ul>
+        <p class="tick-key">
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.8c1.3.9 2.2 2.2 3 4C6.2 7.3 8.700 3.900 12.800 1.400"></path></svg>
+          Opens the line in the repository a figure comes from
+        </p>
       </div>
+      <ul class="overview">
+        {
+          overview.map((o) => (
+            <li>
+              <a href={`#${o.id}`}>{o.title}</a>
+              <span>{o.text}</span>
+              <b>{o.value}</b>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     <Lakehouse />
     <ControlAgent />
@@ -111,26 +125,21 @@ import { CV_URL } from '../consts';
     padding-block: 4rem 3.5rem;
   }
 
-  .key {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem 1.5rem;
-    margin-top: 1.25rem;
-    padding: 0;
-    list-style: none;
+  #projects {
+    scroll-margin-top: -1.5rem;
+  }
+
+  .intro .tick-key {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.625rem;
     font-size: var(--text-sm);
-    line-height: 1.35;
     color: var(--color-text-secondary);
   }
 
-  .key li {
-    display: grid;
-    grid-template-columns: 1rem minmax(0, 1fr);
-    gap: 0.625rem;
-    align-items: center;
-  }
-
-  .key svg {
+  .tick-key svg {
+    flex: none;
     width: 0.9rem;
     fill: none;
     stroke: var(--color-accent);
@@ -138,23 +147,29 @@ import { CV_URL } from '../consts';
     stroke-linecap: round;
   }
 
-  .key span {
-    justify-self: center;
-    width: 0.75rem;
-    height: 0.75rem;
-    background: var(--color-text);
+  .overview {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .key .k-model {
-    border: 2px solid var(--color-text);
-    border-radius: 50%;
-    background: #fff;
+  .overview li {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: baseline;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  .key .k-gate {
-    width: 0.4375rem;
-    height: 1.375rem;
-    background: var(--color-accent);
+  .overview a {
+    font-weight: 600;
+  }
+
+  .overview b {
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
   }
 
   .tint {
@@ -225,8 +240,14 @@ import { CV_URL } from '../consts';
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .key {
-      grid-template-columns: minmax(0, 1fr);
+    .overview li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1rem;
+    }
+
+    .overview a {
+      grid-column: 1 / -1;
+      padding-block: 0.2rem;
     }
 
     .links {
