@@ -195,10 +195,31 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
     ]}
   />
 
+  <h2>Databricks’ own tool did just as well</h2>
+  <p>
+    Databricks has a tool for this, called Genie, and it writes SQL freely. I gave it the same tables
+    and rules and asked the same 64 questions.
+  </p>
+  <Results
+    caption="My agent and Genie on the same questions"
+    cols={['My agent', 'Genie']}
+    rows={[
+      { label: 'By the rules I set before the run', values: ['62 of 64', '55 of 64'], of: 'genieRule' },
+      { label: 'After reading every answer', values: ['62 of 64', '63 of 64'], of: 'genieRead' },
+      { label: 'Typical time per question', values: ['2.8 s', '10.5 s'], of: 'genieTime' },
+    ]}
+  />
+  <p class="after">
+    My rules were too strict for Genie. On seven “why” questions it named the right cause and both
+    values, but not the difference. For questions on clean, published tables I would start with
+    Genie. My agent is worth building where every figure has to come from an approved query and be
+    checked before anyone sees it.
+  </p>
+
   <h2>What this does not show</h2>
   <p>
-    How it behaves at scale, or on data that is dirty in ways I did not plant. I ran the evaluation
-    once per version and wrote the held-out questions myself. In the latest run, two answers named
+    How it behaves at scale, or on data that is dirty in ways I did not plant. I ran each evaluation
+    once and wrote the held-out questions myself. In the latest run, two answers named
     the right company without its figure, and one gave the figure without a sentence. None showed a
     wrong figure. Intercompany covers services only, so there is no profit in inventory to
     eliminate.
@@ -227,6 +248,10 @@ const sum = (k: 1 | 2) => (months.reduce((a, m) => a + Number(m[k]), 0) / 1e6).t
 </script>
 
 <style>
+  .after {
+    margin-top: 1.25rem;
+  }
+
   dl {
     margin-top: 1rem;
     border-top: 1px solid var(--color-border);
