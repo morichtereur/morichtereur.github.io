@@ -1,0 +1,48 @@
+---
+// Problem, solution and data of one project, in plain words.
+interface Props {
+  problem: string;
+  built: string;
+  data: string;
+}
+
+const { problem, built, data } = Astro.props;
+---
+
+<dl>
+  <dt>The problem</dt>
+  <dd>{problem}</dd>
+  <dt>What I built</dt>
+  <dd>{built}</dd>
+  <dt>The data</dt>
+  <dd>{data}</dd>
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+    max-width: 42rem;
+    margin-top: 1.4rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 34rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+
+    dd {
+      margin-bottom: 0.9rem;
+    }
+  }
+</style>

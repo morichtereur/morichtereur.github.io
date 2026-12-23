@@ -18,19 +18,19 @@ const [lakehouse, agent, dax, mining] = selected;
       <h2>Selected projects</h2>
       <div>
         <p>
-          My own projects, built in 2026 on public or synthetic data. No client data and no engagement material appears anywhere
-          on this site.
+          My own projects, built in 2026. Each one says which data it uses: either published data or data I made
+          up. None of it comes from clients.
         </p>
       </div>
     </div>
 
     <Entry {...lakehouse}>
       <Bars
-        caption="Group revenue 2025, in € million"
+        caption="The company’s revenue in 2025, in € million"
         max={72}
         rows={[
           { label: 'Files simply added up', value: 72, over: 24.5, shown: '72.0' },
-          { label: 'Reconciled and published', value: 47.5, shown: '47.5' },
+          { label: 'After cleaning and checking', value: 47.5, shown: '47.5' },
         ]}
       />
     </Entry>
@@ -40,7 +40,7 @@ const [lakehouse, agent, dax, mining] = selected;
         <caption>Invoice INV-00166 compared with the order</caption>
         <tbody>
           <tr><th scope="row">List price, as printed</th><td>+1.09%</td></tr>
-          <tr><th scope="row">Tolerance for automatic payment</th><td>2%</td></tr>
+          <tr><th scope="row">Paid automatically up to</th><td>2%</td></tr>
           <tr><th scope="row">Real price, after the missing discounts</th><td class="stop">+15.79%</td></tr>
           <tr class="sum"><th scope="row">Would have been overpaid</th><td>€46,811.74</td></tr>
         </tbody>
@@ -58,11 +58,11 @@ const [lakehouse, agent, dax, mining] = selected;
 
     <Entry {...mining}>
       <Bars
-        caption="Extra days for items with rework"
+        caption="Extra days when an order needs corrections"
         max={19.6}
         rows={[
-          { label: 'Compared with all vendors', value: 19.6, shown: '19.6' },
-          { label: 'Compared within the same vendor', value: 6.2, shown: '6.2' },
+          { label: 'Compared with all orders', value: 19.6, shown: '19.6' },
+          { label: 'Compared with orders from the same supplier', value: 6.2, shown: '6.2' },
         ]}
       />
     </Entry>

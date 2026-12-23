@@ -1,9 +1,10 @@
 ---
 // One project on the front page: what it is, one picture, one result.
+import Facts from './Facts.astro';
 import type { selected } from '../data/selected';
 
 type Props = (typeof selected)[number];
-const { id, title, line, text, result, demo, code, stack } = Astro.props;
+const { id, title, line, problem, built, data, result, demo, code, stack } = Astro.props;
 ---
 
 <article id={id}>
@@ -11,7 +12,7 @@ const { id, title, line, text, result, demo, code, stack } = Astro.props;
     <div class="text">
       <h3><a href={`/projects/${id}/`}>{title}</a></h3>
       <p class="line">{line}</p>
-      <p>{text}</p>
+      <Facts {problem} {built} {data} />
       <p class="links">
         <a class="button" href={demo.href}>{demo.label}<span class="visually-hidden">: {title}</span></a>
         <a href={`/projects/${id}/`}>How it works<span class="visually-hidden">: {title}</span></a>
@@ -61,11 +62,6 @@ const { id, title, line, text, result, demo, code, stack } = Astro.props;
     line-height: 1.18;
     letter-spacing: -0.018em;
     text-wrap: balance;
-  }
-
-  .line + p {
-    max-width: 36rem;
-    margin-top: 1.1rem;
   }
 
   .links {

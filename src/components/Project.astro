@@ -1,4 +1,7 @@
 ---
+import Facts from './Facts.astro';
+import { selected } from '../data/selected';
+
 interface Props {
   id: string;
   title: string;
@@ -6,7 +9,8 @@ interface Props {
   links: { label: string; href: string }[];
 }
 
-const { title, stack, links } = Astro.props;
+const { id, title, stack, links } = Astro.props;
+const summary = selected.find((p) => p.id === id)!;
 ---
 
 <article>
@@ -27,7 +31,14 @@ const { title, stack, links } = Astro.props;
       </ul>
       <p class="stack">{stack.join(', ')}</p>
     </header>
-    <div class="body"><slot /></div>
+    <div class="body">
+      <section class="short">
+        <p class="line">{summary.line}</p>
+        <Facts problem={summary.problem} built={summary.built} data={summary.data} />
+      </section>
+      <h2>In detail</h2>
+      <slot />
+    </div>
   </div>
 </article>
 
@@ -71,6 +82,20 @@ const { title, stack, links } = Astro.props;
     font-stretch: 88%;
     line-height: 1.45;
     color: var(--color-text-secondary);
+  }
+
+  .line {
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+    font-stretch: 104%;
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  .short {
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .body > :global(.lead) {
