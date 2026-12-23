@@ -57,25 +57,30 @@ const [lakehouse, agent, dax, mining] = selected;
       <dt>Since 2025</dt>
       <dd>
         <h3>Consultant, Business Consulting Finance, EY, Zürich</h3>
-        <p>
-          Design operating models and end-to-end finance processes, and lead fit-gap assessments with
-          local finance teams to prepare the transition into shared services. Represent Finance in the
-          AI network of EY Consulting Switzerland. Developed a Python-based news brief in my own time,
-          now used by the team.
-        </p>
+        <ul>
+          <li>Design operating models and end-to-end finance processes</li>
+          <li>Lead fit-gap assessments with local finance teams before work moves into shared services</li>
+          <li>Define process standards, governance and KPIs, and write the process handbooks</li>
+          <li>Represent Finance in the AI network of EY Consulting Switzerland</li>
+          <li>Built a news brief in Python in my own time, now used by the team</li>
+        </ul>
       </dd>
       <dt>2024 to 2025</dt>
       <dd>
         <h3>Consultant, CFO Excellence Program, EY, Munich</h3>
-        <p>
-          Analysed finance processes, developed process taxonomies, and automated reporting in Python
-          and Excel.
-        </p>
+        <ul>
+          <li>Analysed finance processes and developed process taxonomies</li>
+          <li>Automated recurring reporting in Python and Excel</li>
+          <li>Developed dashboards in Power BI and Tableau</li>
+        </ul>
       </dd>
       <dt>2021 to 2022</dt>
       <dd>
         <h3>Internships, KPMG and EY</h3>
-        <p>CFO consulting for banks at KPMG, and accounting advisory with IFRS at EY.</p>
+        <ul>
+          <li>KPMG: CFO consulting for banks</li>
+          <li>EY: financial accounting advisory with IFRS</li>
+        </ul>
       </dd>
       <dt>Education</dt>
       <dd>
@@ -85,8 +90,9 @@ const [lakehouse, agent, dax, mining] = selected;
       </dd>
       <dt>Skills</dt>
       <dd>
-        <p>Python, SQL, Databricks, dbt, LLM APIs, retrieval, agents, LLM evaluation, process mining</p>
-        <p>GBS design, record to report, purchase to pay, SAP, Power BI, Excel and Power Query</p>
+        <p>AI and data: Python, SQL, Databricks, dbt, RAG, AI agents, LLM evaluation, process mining</p>
+        <p>Finance: global business services, operating models, record to report, purchase to pay</p>
+        <p>Tools: SAP, Power BI, Tableau, Excel and Power Query</p>
       </dd>
       <dt>Languages</dt>
       <dd><p>German (native), English (fluent), Dutch (professional)</p></dd>
@@ -200,6 +206,15 @@ const [lakehouse, agent, dax, mining] = selected;
   .cv dd {
     margin: 0;
     max-width: 44rem;
+  }
+
+  .cv ul {
+    margin-top: 0.35rem;
+    padding-left: 1.1rem;
+  }
+
+  .cv li + li {
+    margin-top: 0.2rem;
   }
 
   .cv-link {
