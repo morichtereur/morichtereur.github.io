@@ -4,9 +4,9 @@ import Flow from '../Flow.astro';
 import Tick from '../Tick.astro';
 
 const hits = [
-  { label: 'First passage', before: 40, after: 64 },
-  { label: 'Top three', before: 72, after: 85 },
-  { label: 'Top eight', before: 91, after: 96 },
+  { label: 'First passage', before: 40, after: 62 },
+  { label: 'Top three', before: 72, after: 83 },
+  { label: 'Top eight', before: 91, after: 98 },
 ];
 ---
 
@@ -37,8 +37,14 @@ const hits = [
   <p>
     BASF 2024 and Mercedes-Benz 2024 were stored like this. My first evaluation only asked whether
     the right company came back, and it did, from the other year’s report. Once I tested for the
-    page that holds the answer, all eight questions on those two reports failed. Now every page is
-    checked for readability, and 950 of about 11,000<Tick of="ocr" /> went through text recognition.
+    page that holds the answer, all eight questions on those two reports failed. I added a check for
+    every page and read the broken ones with text recognition.
+  </p>
+  <p>
+    Later an answer claimed that BMW discloses no investment amounts. It does. On 153 of 434
+    pages<Tick of="daxBmw" /> of the BMW 2025 report the words were fine, but the digits were not. That led me to the
+    real cause: my Mac had saved the PDFs again and re-encoded their fonts. The files these three
+    companies publish are clean, and I now use those.
   </p>
 
   <p>
@@ -71,8 +77,8 @@ const hits = [
   </figure>
 
   <p>
-    With company and year selected, 51 of the 53<Tick of="daxRight" /> answers were right. Of the two wrong ones, the
-    citation check caught one.
+    With company and year selected, 52 of the 53<Tick of="daxRight" /> answers were right. The wrong one gives the
+    sales of a part of Merck instead of the group. That figure is on the cited page, so the check let it pass.
   </p>
 
   <h2>Tested on reports it had never seen</h2>
@@ -81,7 +87,8 @@ const hits = [
     I fixed the rules before reading them, wrote 15 questions, nine of them on pages drawn at random,
     and ran the test once. 13 of 15<Tick of="daxUnseen" /> answers were right, two were declined and
     none was wrong. Both declined answers were on pages that one of the two searches had ranked first,
-    and combining the two lost them.
+    and combining the two lost them. After I repaired that, the same questions gave 15 of 15. I knew
+    them by then, so 13 of 15 stays the result.
   </p>
 
   <h2>If the reports do not support an answer, the model is not asked</h2>
@@ -90,7 +97,7 @@ const hits = [
     writing, code checks every citation: was the page retrieved, and does it print the figure? The
     second check is new. A recorded answer gave a cost of roughly €350 million<Tick of="daxFigure" /> that is on
     none of the cited pages, and it had been shown as verified. In a test with changed figures, the
-    check catches 86%<Tick of="daxCaught" />.
+    check catches 87%<Tick of="daxCaught" />.
   </p>
   <p>
     Sending whole PDFs through a citations API would be more precise, but each report would first have to be trimmed by
@@ -109,9 +116,7 @@ const hits = [
 
   <h2>What this does not show</h2>
   <p>
-    In the BMW 2025 report, 153 of 434 pages<Tick of="daxBmw" /> have digits that cannot be read from the
-    PDF. The words are fine, so my readability check missed it. Until that is repaired, figures from this
-    report are not reliable. I wrote the 53 questions while fixing the search, so only the 15 on unseen
+    I wrote the 53 questions while fixing the search, so only the 15 on unseen
     reports are an independent test, and that is a small one. The check finds a figure, not its meaning: last year’s value on the same
     page passes.
   </p>
