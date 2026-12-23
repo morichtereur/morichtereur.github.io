@@ -21,7 +21,7 @@ export const selected = [
     built: 'Code compares every invoice with its order. An AI model explains what is wrong. Fixed rules decide when a person has to look, and the AI cannot overrule them.',
     data: 'Made up. 334 invoices I generated, with orders and typical errors.',
     result: '48 of 48 risky test cases went to a person',
-    demo: { label: 'Try the demo', href: 'https://morichtereur.github.io/finance-close-control-agent/' },
+    demo: { label: 'Would you pay it?', href: 'https://morichtereur.github.io/finance-close-control-agent/play/' },
     code: 'https://github.com/morichtereur/finance-close-control-agent',
     stack: ['Python', 'AWS Bedrock', 'Databricks', 'LangChain', 'Next.js'],
   },
