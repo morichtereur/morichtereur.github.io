@@ -1,0 +1,109 @@
+---
+// One recorded question: the answer, and the lines of the report it rests on.
+// Redrawn, not a copy of the page. Figures and page numbers as printed in the report.
+const rows = [
+  ['Europe', '137,610'],
+  ['North America', '13,321'],
+  ['Asia', '18,740'],
+  ['Other markets', '5,593'],
+];
+---
+
+<figure>
+  <p class="ask">How many employees did the Mercedes&#8209;Benz Group have at the end of 2024?</p>
+  <p class="answer">
+    The Mercedes-Benz Group employed 175,264 people worldwide as of 31 December 2024
+    (Mercedes-Benz Group, p.<del>198</del>&nbsp;<ins>199</ins>).
+  </p>
+  <div class="page">
+    <p class="running"><span>Annual Report 2024</span><span>199</span></p>
+    <table>
+      <caption>Number of employees by region, 31 December 2024</caption>
+      <tbody>
+        {rows.map(([region, count]) => <tr><th scope="row">{region}</th><td>{count}</td></tr>)}
+        <tr class="total"><th scope="row"><mark>Total number of employees</mark></th><td><mark>175,264</mark></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption>
+    The AI model named page 198. Code found the figure on page 199 and corrected it. Excerpt redrawn.
+  </figcaption>
+</figure>
+
+<style>
+  .ask {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .answer {
+    margin-top: 0.5rem;
+  }
+
+  del {
+    color: var(--color-text-secondary);
+    text-decoration-thickness: 2px;
+  }
+
+  ins {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* The lower part of a page: no bottom edge, because the page goes on. */
+  .page {
+    margin-top: 1.4rem;
+    padding: 0.9rem clamp(1rem, 2.6vw, 1.75rem) 2.6rem;
+    border: 1px solid #c9cfca;
+    border-bottom: 0;
+    font-size: 0.86rem;
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  .running {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+  }
+
+  table {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    padding-bottom: 0.35rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  th,
+  td {
+    padding: 0.28rem 0;
+    border-top: 1px solid #aeb5b0;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  td {
+    text-align: right;
+  }
+
+  /* A felt-tip marker is uneven at the ends and does not fill the line. */
+  mark {
+    padding: 0.05rem 0.35rem;
+    margin-inline: -0.35rem;
+    background: linear-gradient(100deg, #ffe94a00 0.4rem, #ffe94a 0.6rem, #ffe94ad9 92%, #ffe94a40);
+    color: inherit;
+    border-radius: 0.5rem 0.2rem 0.4rem 0.15rem;
+  }
+
+  figcaption {
+    margin-top: 0.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+</style>

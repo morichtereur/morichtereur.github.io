@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Entry from '../components/Entry.astro';
 import Bars from '../components/Bars.astro';
+import PageExcerpt from '../components/PageExcerpt.astro';
 import InvoiceSheet from '../components/InvoiceSheet.astro';
 import { selected } from '../data/selected';
 import { more } from '../data/more';
@@ -41,12 +42,7 @@ const [lakehouse, agent, dax, mining] = selected;
     </Entry>
 
     <Entry {...dax}>
-      <figure>
-        <figcaption>53 questions, each with one answer printed in one report</figcaption>
-        <div class="dots" role="img" aria-label="52 answered correctly, 1 not">
-          {Array.from({ length: 53 }, (_, i) => <i class:list={{ miss: i > 51 }} />)}
-        </div>
-      </figure>
+      <PageExcerpt />
     </Entry>
 
     <Entry {...mining}>
@@ -153,24 +149,6 @@ const [lakehouse, agent, dax, mining] = selected;
 
   #projects {
     scroll-margin-top: -1.5rem;
-  }
-
-  .dots {
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    gap: 0.5rem;
-    max-width: 27rem;
-    margin-top: 1rem;
-  }
-
-  .dots i {
-    aspect-ratio: 1;
-    background: var(--color-text);
-  }
-
-  .dots .miss {
-    border: 2px solid var(--color-stop);
-    background: none;
   }
 
   .tint {

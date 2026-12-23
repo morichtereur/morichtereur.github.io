@@ -97,7 +97,12 @@ const hits = [
     writing, code checks every citation: was the page retrieved, and does it print the figure? The
     second check is new. A recorded answer gave a cost of roughly €350 million<Tick of="daxFigure" /> that is on
     none of the cited pages, and it had been shown as verified. In a test with changed figures, the
-    check catches 87%<Tick of="daxCaught" />.
+    check catches 90%<Tick of="daxCaught" />.
+  </p>
+  <p>
+    The model often names the first page of an excerpt, not the one with the figure. Of 52 right
+    answers, only 28 cited a page that prints the answer. Code now looks the page up and corrects the
+    number, and 48 do<Tick of="daxPage" />.
   </p>
   <p>
     Sending whole PDFs through a citations API would be more precise, but each report would first have to be trimmed by
@@ -110,7 +115,7 @@ const hits = [
       { kind: 'step', name: 'Combine', note: 'By rank in both lists' },
       { kind: 'gate', name: 'Enough support?', note: 'Closeness to the question', stop: 'No: the search ends here' },
       { kind: 'model', name: 'Write the memo', note: 'With company and page' },
-      { kind: 'step', name: 'Check citations', note: 'Pages and figures' },
+      { kind: 'step', name: 'Check citations', note: 'Correct the page, find the figure' },
     ]}
   />
 

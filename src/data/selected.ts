@@ -30,7 +30,7 @@ export const selected = [
     title: 'DAX annual report search',
     line: 'Ask 30 annual reports a question and see the page behind every answer.',
     problem: 'Finding one figure in annual reports takes time, and AI chatbots sometimes invent figures or sources.',
-    built: 'A search that answers in plain language and names the report and page. Code then checks that the page was really found and that the figure is printed on it.',
+    built: 'A search that answers in plain language and names the report and page. Code then looks up the page itself: it corrects a wrong page number and marks figures that are not printed there.',
     data: 'Real. 30 published annual reports from 15 of the largest listed companies in Germany.',
     result: '52 of 53 test questions right, and 13 of 15 on new reports it had never seen',
     demo: { label: 'Read recorded answers', href: '/dax-dashboard/' },
