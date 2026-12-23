@@ -1,0 +1,150 @@
+---
+// Invoice INV-00166 as a document, marked the way the demo marks it. All names are invented.
+---
+
+<figure>
+  <div class="desk">
+    <div class="sheet">
+      <div class="head">
+        <span class="logo" aria-hidden="true">CC</span>
+        <p class="from"><strong>Castellane Chimie SA</strong><br />France</p>
+        <p class="title">Invoice</p>
+      </div>
+      <div class="meta">
+        <p><span>Invoice number</span><br /><strong>FR55862</strong></p>
+        <p><span>Date</span><br /><strong>25 Jun 2026</strong></p>
+        <p class="stamp">Stopped</p>
+      </div>
+      <dl>
+        <dt>Servo controller board rev C, 206 boxes</dt>
+        <dd>€343,204.88</dd>
+        <dt>Discounts</dt>
+        <dd><span class="ring">none</span></dd>
+        <dt>VAT</dt>
+        <dd>€65,208.93</dd>
+        <dt class="total">Total to pay</dt>
+        <dd class="total">€408,413.81</dd>
+      </dl>
+      <p class="pen">Three discounts missing: €46,811.74 too much</p>
+    </div>
+  </div>
+  <figcaption>One of the made-up invoices, with the mistake marked.</figcaption>
+</figure>
+
+<style>
+  .desk {
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    background: #dfe3e6;
+  }
+
+  .sheet {
+    --brand: #4b2e63;
+    --pen: #a3201a;
+    padding: 1.75rem clamp(1.1rem, 2.4vw, 1.75rem);
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgb(18 22 26 / 18%),
+      0 10px 24px rgb(18 22 26 / 12%);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.8rem;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .title {
+    color: var(--brand);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  .meta span {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+  }
+
+  .stamp {
+    align-self: center;
+    margin-left: auto;
+    padding: 0.05rem 0.7rem;
+    border: 3px solid var(--pen);
+    color: var(--pen);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    opacity: 0.85;
+    transform: rotate(-8deg);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem 1rem;
+    margin-top: 1.4rem;
+    padding-top: 0.8rem;
+    border-top: 2px solid var(--brand);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total {
+    padding-top: 0.4rem;
+    color: var(--brand);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .ring {
+    position: relative;
+  }
+
+  .ring::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem -0.85rem -0.3rem;
+    border: 2.5px solid var(--pen);
+    border-radius: 48% 52% 55% 45% / 58% 46% 54% 42%;
+    transform: rotate(-1.5deg);
+  }
+
+  .pen {
+    margin-top: 1.5rem;
+    padding-left: 0.75rem;
+    border-left: 2.5px solid var(--pen);
+    color: var(--pen);
+    font-family: var(--font);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+</style>

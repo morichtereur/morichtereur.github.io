@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Entry from '../components/Entry.astro';
 import Bars from '../components/Bars.astro';
+import InvoiceSheet from '../components/InvoiceSheet.astro';
 import { selected } from '../data/selected';
 import { more } from '../data/more';
 import { CV_URL } from '../consts';
@@ -36,15 +37,7 @@ const [lakehouse, agent, dax, mining] = selected;
     </Entry>
 
     <Entry {...agent}>
-      <table class="invoice">
-        <caption>Invoice INV-00166 compared with the order</caption>
-        <tbody>
-          <tr><th scope="row">List price, as printed</th><td>+1.09%</td></tr>
-          <tr><th scope="row">Paid automatically up to</th><td>2%</td></tr>
-          <tr><th scope="row">Real price, after the missing discounts</th><td class="stop">+15.79%</td></tr>
-          <tr class="sum"><th scope="row">Would have been overpaid</th><td>€46,811.74</td></tr>
-        </tbody>
-      </table>
+      <InvoiceSheet />
     </Entry>
 
     <Entry {...dax}>
@@ -114,6 +107,10 @@ const [lakehouse, agent, dax, mining] = selected;
   <section id="more" class="tint">
     <div class="wrap block">
       <h2>More projects</h2>
+      <p class="note">
+        GBS stands for global business services: shared centres that handle finance work for a whole
+        company.
+      </p>
       <ul class="more">
         {
           more.map((p) => (
@@ -158,44 +155,6 @@ const [lakehouse, agent, dax, mining] = selected;
     scroll-margin-top: -1.5rem;
   }
 
-  .invoice {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .invoice caption {
-    padding-bottom: 0.625rem;
-    text-align: left;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  .invoice th,
-  .invoice td {
-    padding: 0.55rem 0;
-    border-top: 1px solid var(--color-border);
-    text-align: left;
-    font-weight: 400;
-  }
-
-  .invoice td {
-    padding-left: 1rem;
-    text-align: right;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .invoice .stop {
-    color: var(--color-stop);
-  }
-
-  .invoice .sum th,
-  .invoice .sum td {
-    border-top-color: var(--color-text);
-    font-weight: 600;
-  }
-
   .dots {
     display: grid;
     grid-template-columns: repeat(14, 1fr);
@@ -216,6 +175,11 @@ const [lakehouse, agent, dax, mining] = selected;
 
   .tint {
     background: var(--color-surface);
+  }
+
+  .note {
+    max-width: 40rem;
+    margin-top: 1rem;
   }
 
   .more {
