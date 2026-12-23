@@ -32,15 +32,4 @@ export const more: { title: string; text: string; demo?: string; code: string }[
     demo: 'https://fpa-decision-intelligence.vercel.app/priorities',
     code: repo('fpa-decision-intelligence'),
   },
-  {
-    title: 'Finance data foundation',
-    text: 'The local dbt and DuckDB project the lakehouse was ported from, with six reconciliations on every build.',
-    demo: `${site}/fdf-dashboard/`,
-    code: `${repo('morichtereur.github.io')}/tree/main/finance-data-foundation`,
-  },
-  {
-    title: 'deckpilot',
-    text: 'Generates a 21-slide programme status deck from structured data, using native PowerPoint shapes.',
-    code: repo('deckpilot'),
-  },
 ];

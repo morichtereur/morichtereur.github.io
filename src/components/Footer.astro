@@ -22,11 +22,9 @@ const date = new Date(data.checked).toLocaleDateString('en-GB', {
     <div class="about">
       <h2>About this site</h2>
       <p>
-        On {date}, a script looked up {count} figures from the project pages, including every bar in
-        the revenue chart, in the repositories they come from. If one is missing there, <a
-          href="https://github.com/morichtereur/morichtereur.github.io/blob/main/scripts/check-figures.mjs"
-          >the script</a
-        > fails. It proves that the pages match the repositories, not that the projects are right.
+        <a href="https://github.com/morichtereur/morichtereur.github.io/blob/main/scripts/check-figures.mjs"
+          >A script</a
+        > checks {count} figures on the project pages against my repositories. Last run: {date}.
       </p>
       <p>Set in Archivo by Omnibus-Type. No cookies and no tracking on this page.</p>
     </div>
