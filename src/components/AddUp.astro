@@ -1,0 +1,224 @@
+---
+// Three offices, added up as delivered. The visitor repairs the two files that are wrong.
+// In € million, 2025. Checked in finance-lakehouse/tests/test_overstatement.py.
+const offices = [
+  {
+    name: 'Hamburg',
+    lines: ['13.03.2025,4000,"0,00","8428,00",EUR', '13.03.2025,4000,"0,00","8428,00",EUR'],
+    before: 25.6,
+    after: 23.8,
+    fix: 'Remove the second copy',
+    note: 'The file for March was loaded twice.',
+  },
+  { name: 'Amsterdam', lines: ['2025-03-06,4000,0.00,7495.46,EUR'], before: 17.1 },
+  {
+    name: 'Kraków',
+    lines: ['2025-03-14, 4000 ,0.00,38678.27,PLN'],
+    before: 29.3,
+    after: 6.6,
+    fix: 'Convert to euros',
+    note: 'These are złoty, added as if they were euros.',
+  },
+];
+---
+
+<add-up>
+  <p class="ask">What was the company’s revenue in 2025?</p>
+  <ul>
+    {
+      offices.map((o) => (
+        <li data-before={o.before} data-after={o.after}>
+          <div class="row">
+            <span class="name">{o.name}</span>
+            <span class="sum">
+              {o.after && <del hidden>{o.before.toFixed(1)}</del>}
+              <span class="now">{o.before.toFixed(1)}</span>
+            </span>
+          </div>
+          <code>
+            {o.lines.map((l, i) => (
+              <span class:list={{ copy: i === 1 }}>{l}</span>
+            ))}
+          </code>
+          {o.fix && (
+            <p class="note">
+              {o.note} <button type="button">{o.fix}</button>
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="row total">
+    <span>Total in € million</span>
+    <output class="wrong">72.0</output>
+  </p>
+  <p class="verdict" aria-live="polite">No error message appears. Repair the two files.</p>
+</add-up>
+
+<script>
+  class AddUp extends HTMLElement {
+    connectedCallback() {
+      const total = this.querySelector('output')!;
+      const verdict = this.querySelector('.verdict')!;
+      const items = [...this.querySelectorAll('li')];
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = 72;
+      let frame = 0;
+
+      const update = () => {
+        const target = items.reduce(
+          (sum, li) => sum + Number(li.classList.contains('fixed') ? li.dataset.after : li.dataset.before),
+          0,
+        );
+        const left = items.filter((li) => li.dataset.after && !li.classList.contains('fixed'));
+        const from = shown;
+        const start = performance.now();
+        cancelAnimationFrame(frame);
+        const step = (now: number) => {
+          const t = quiet ? 1 : Math.min((now - start) / 700, 1);
+          shown = from + (target - from) * (1 - (1 - t) ** 3);
+          total.textContent = shown.toFixed(1);
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        total.classList.toggle('wrong', left.length > 0);
+        verdict.textContent =
+          left.length === 0
+            ? 'Correct. Of the €24.5m too much, €22.7m came from the currency and only €1.8m from the copy.'
+            : left.length === 2
+              ? 'No error message appears. Repair the two files.'
+              : 'Still wrong. One file is left.';
+      };
+
+      items.forEach((li) => {
+        const button = li.querySelector('button');
+        const label = button?.textContent ?? '';
+        button?.addEventListener('click', () => {
+          const fixed = li.classList.toggle('fixed');
+          button.textContent = fixed ? 'Undo' : label;
+          button.classList.toggle('undo', fixed);
+          li.querySelector('del')!.hidden = !fixed;
+          li.querySelector('.now')!.textContent = Number(fixed ? li.dataset.after : li.dataset.before).toFixed(1);
+          update();
+        });
+      });
+    }
+  }
+  customElements.define('add-up', AddUp);
+</script>
+
+<style>
+  add-up {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ask {
+    font-weight: 600;
+  }
+
+  ul {
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 1.1rem;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .sum {
+    font-size: 1.375rem;
+  }
+
+  del {
+    margin-right: 0.6rem;
+    color: var(--color-stop);
+    text-decoration-thickness: 2px;
+  }
+
+  del[hidden] {
+    display: none;
+  }
+
+  code {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  code span {
+    display: block;
+    white-space: pre;
+  }
+
+  .fixed .copy {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  .note {
+    margin-top: 0.15rem;
+    font-size: var(--text-sm);
+  }
+
+  button {
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--color-accent-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  button.undo {
+    color: var(--color-text-secondary);
+    font-weight: 400;
+  }
+
+  /* The double line under a sum, as in a ledger. */
+  .total {
+    margin-top: 1.1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-text);
+    font-weight: 600;
+  }
+
+  output {
+    padding-bottom: 0.05rem;
+    border-bottom: 3px double currentColor;
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .wrong {
+    color: var(--color-stop);
+  }
+
+  .verdict {
+    min-height: 3.1em;
+    margin-top: 0.75rem;
+  }
+</style>

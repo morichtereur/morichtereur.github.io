@@ -5,7 +5,7 @@ export const selected = [
     id: 'finance-lakehouse',
     title: 'Finance lakehouse',
     line: 'Get a company’s revenue right, even when the source files are wrong.',
-    problem: 'A company has three offices, and each sends its accounts in a different file format. One file was even loaded twice. Added up as they are, 2025 revenue comes out €24.5m too high, and no error message appears.',
+    problem: 'A company has three offices, and each sends its accounts in a different file format. One file was loaded twice, another is in Polish złoty. Added up as they are, 2025 revenue comes out €24.5m too high, and no error message appears.',
     built: 'A Databricks pipeline that cleans the files, runs 65 checks and only then releases the numbers. An AI assistant answers questions about them, such as “How long do customers take to pay?”',
     data: 'Made up. I generated two years of accounts and invoices for a fictional company, and planted the errors myself.',
     result: 'The AI assistant answered 61 of 64 test questions correctly, none with a wrong figure',

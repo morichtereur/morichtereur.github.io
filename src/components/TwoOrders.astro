@@ -1,0 +1,163 @@
+---
+// Two orders travel the same line at the same speed. The loop is as long as the
+// 19.6 days a corrected order takes longer at the median, on the scale of the line.
+const L = 440;
+const x0 = 8;
+const loop = (19.6 / 71.3) * L;
+const r = loop / (2 * Math.PI);
+const xm = x0 + L * 0.55;
+const direct = (y: number) => `M${x0} ${y}H${x0 + L}`;
+const detour = (y: number) => `M${x0} ${y}H${xm}a${r} ${r} 0 1 0 0 ${-2 * r}a${r} ${r} 0 1 0 0 ${2 * r}H${x0 + L}`;
+---
+
+<two-orders>
+  <figure>
+    <figcaption>Two typical orders on their way to being paid</figcaption>
+    <svg viewBox="0 0 458 160" role="img" aria-label="An order without corrections is paid after 71 days, one with corrections after 91 days.">
+      <text x="0" y="16">Without corrections</text>
+      <path class="line" d={direct(40)}></path>
+      <path class="end" d={`M${x0 + L} 31v18`}></path>
+      <text x="0" y="86">With a correction</text>
+      <path class="line" d={detour(140)}></path>
+      <path class="end" d={`M${x0 + L} 131v18`}></path>
+      <text class="extra" x={xm - r - 10} y={140 - r + 1} text-anchor="end">19.6 days</text>
+      <text class="days" data-days="71" x={x0 + L + 8} y="16" text-anchor="end">paid on day 71</text>
+      <text class="days late" data-days="91" x={x0 + L + 8} y="86" text-anchor="end">paid on day 91</text>
+      <g class="order" data-days="71.3" data-path="0"><rect x="-8" y="-10" width="16" height="20"></rect><path d="M-4 -4h8M-4 0h8M-4 4h5"></path></g>
+      <g class="order late" data-days="90.9" data-path="1"><rect x="-8" y="-10" width="16" height="20"></rect><path d="M-4 -4h8M-4 0h8M-4 4h5"></path></g>
+    </svg>
+    <p class="clock"><output></output> <button type="button" hidden>Play again</button></p>
+  </figure>
+</two-orders>
+
+<script>
+  const DAYS_PER_SECOND = 17;
+
+  class TwoOrders extends HTMLElement {
+    connectedCallback() {
+      const lines = [...this.querySelectorAll<SVGPathElement>('.line')];
+      const orders = [...this.querySelectorAll<SVGGElement>('.order')];
+      const labels = [...this.querySelectorAll<SVGTextElement>('.days')];
+      const clock = this.querySelector('output')!;
+      const button = this.querySelector('button')!;
+      let frame = 0;
+
+      const show = (day: number) => {
+        orders.forEach((order, i) => {
+          const line = lines[i];
+          const at = line.getPointAtLength(line.getTotalLength() * Math.min(day / Number(order.dataset.days), 1));
+          order.setAttribute('transform', `translate(${at.x} ${at.y})`);
+          labels[i].classList.toggle('on', day >= Number(order.dataset.days));
+        });
+        clock.textContent = `Day ${Math.floor(day)}`;
+      };
+      const play = () => {
+        cancelAnimationFrame(frame);
+        button.hidden = true;
+        const start = performance.now();
+        const step = (now: number) => {
+          const day = Math.min(((now - start) / 1000) * DAYS_PER_SECOND, 91);
+          show(day);
+          if (day < 91) frame = requestAnimationFrame(step);
+          else button.hidden = false;
+        };
+        frame = requestAnimationFrame(step);
+      };
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        show(91);
+        return;
+      }
+      show(0);
+      button.addEventListener('click', play);
+      // Runs once, when it comes into view.
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          seen.disconnect();
+          play();
+        },
+        { threshold: 0.8 },
+      );
+      seen.observe(this);
+    }
+  }
+  customElements.define('two-orders', TwoOrders);
+</script>
+
+<style>
+  two-orders {
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+
+  svg {
+    width: 100%;
+    margin-top: 0.75rem;
+    overflow: visible;
+  }
+
+  text {
+    fill: var(--color-text);
+    font: 15px var(--font);
+  }
+
+  .line,
+  .end {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+
+  .extra {
+    fill: var(--color-text-secondary);
+    font-size: 14px;
+  }
+
+  .days {
+    font-weight: 600;
+    opacity: 0;
+  }
+
+  .days.on {
+    opacity: 1;
+  }
+
+  .days.late {
+    fill: var(--color-stop);
+  }
+
+  .order rect {
+    fill: var(--color-bg);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  .order path {
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+  }
+
+  .order.late rect,
+  .order.late path {
+    stroke: var(--color-stop);
+  }
+
+  .clock {
+    display: flex;
+    justify-content: space-between;
+    min-height: 2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+</style>

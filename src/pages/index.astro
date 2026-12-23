@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Entry from '../components/Entry.astro';
+import AddUp from '../components/AddUp.astro';
+import TwoOrders from '../components/TwoOrders.astro';
 import Bars from '../components/Bars.astro';
 import PageExcerpt from '../components/PageExcerpt.astro';
 import InvoiceSheet from '../components/InvoiceSheet.astro';
@@ -27,14 +29,7 @@ const [lakehouse, agent, dax, mining] = selected;
     </div>
 
     <Entry {...lakehouse}>
-      <Bars
-        caption="The company’s revenue in 2025, in € million"
-        max={72}
-        rows={[
-          { label: 'Files simply added up', value: 72, over: 24.5, shown: '72.0' },
-          { label: 'After cleaning and checking', value: 47.5, shown: '47.5' },
-        ]}
-      />
+      <AddUp />
     </Entry>
 
     <Entry {...agent}>
@@ -46,6 +41,7 @@ const [lakehouse, agent, dax, mining] = selected;
     </Entry>
 
     <Entry {...mining}>
+      <TwoOrders />
       <Bars
         caption="Extra days when an order needs corrections"
         max={19.6}
