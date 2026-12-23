@@ -53,6 +53,8 @@ export const claims = {
   hitsBefore: [DX, R, '| Company and year selected, with re-ranker | 0.40 | 0.72 | 0.91 |'],
   hitsAfter: [DX, R, '| Company and year selected, now | **0.64** | **0.85** | **0.96** |'],
   daxRight: [DX, R, '| Right answers | **51 of 53** |'],
+  daxUnseen: [DX, R, '| Right answers on unseen reports | **13 of 15** |'],
+  daxBmw: [DX, R, 'On 153 of its 434 pages'],
   daxFigure: [DX, R, 'roughly €350 million'],
   daxCaught: [DX, R, '| Changed figures caught | 86% (before: 0%) |'],
   ocr: [DX, R, '950 of about 11,000 pages'],

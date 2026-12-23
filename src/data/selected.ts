@@ -26,7 +26,7 @@ export const selected = [
     title: 'DAX annual report search',
     line: 'Ask 30 annual reports a question and see the page behind every answer.',
     text: 'The search covers 15 DAX companies. After the language model has written an answer, code checks whether each cited page was really found and prints the figure. If the reports do not support an answer, the model is not asked.',
-    result: '51 of 53 test questions answered correctly',
+    result: '51 of 53 test questions right, and 13 of 15 on new reports it had never seen',
     demo: { label: 'Read recorded answers', href: '/dax-dashboard/' },
     code: 'https://github.com/morichtereur/dax-intelligence',
     stack: ['Python', 'ChromaDB', 'Anthropic API', 'Databricks'],
