@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Entry from '../components/Entry.astro';
 import AddUp from '../components/AddUp.astro';
-import TwoOrders from '../components/TwoOrders.astro';
 import Bars from '../components/Bars.astro';
 import PageExcerpt from '../components/PageExcerpt.astro';
 import InvoiceSheet from '../components/InvoiceSheet.astro';
@@ -41,7 +40,6 @@ const [lakehouse, agent, dax, mining] = selected;
     </Entry>
 
     <Entry {...mining}>
-      <TwoOrders />
       <Bars
         caption="Extra days when an order needs corrections"
         max={19.6}
