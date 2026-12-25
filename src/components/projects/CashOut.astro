@@ -1,0 +1,63 @@
+---
+import Project from '../Project.astro';
+import PaymentDays from '../PaymentDays.astro';
+import Results from '../Results.astro';
+import Tick from '../Tick.astro';
+---
+
+<Project
+  id="cash-out-forecast"
+  title="AP cash-out forecast"
+  links={[{ label: 'Try the demo', href: '/cash-out-demo/' }, { label: 'Code', href: 'https://github.com/morichtereur/cash-out-forecast' }]}
+  stack={['Databricks', 'PySpark', 'MLflow', 'Unity Catalog', 'FastAPI']}
+>
+  <p class="lead">
+    Invoices arrive every day, but most are cleared on two dates a month: the last Thursday and one day in
+    the first ten. 65% of the value<Tick of="cleared12" /> was cleared on just 12 days. That looks like
+    payment runs.
+  </p>
+
+  <PaymentDays />
+
+  <h2>Knowing the payment runs matters more than knowing the supplier</h2>
+  <p>
+    My first forecast added each supplier’s usual payment time to the date the invoice arrived. It put most
+    of the money into the wrong week. Moving each invoice to the next payment run fixed most of that. Using
+    the run a supplier is usually paid in helped a little more.
+  </p>
+  <Results
+    caption="Average weekly error of the plan"
+    cols={['June to October', 'All 21 Fridays']}
+    rows={[
+      { label: 'Usual number of days', values: ['96%', '96%'], of: 'ruleDays' },
+      { label: 'Usual number of days, then the next run', values: ['32%', '38%'], of: 'ruleNext' },
+      { label: 'The run the supplier is usually paid in', values: ['24%', '31%'], of: 'ruleVendor' },
+    ]}
+  />
+  <p class="after">
+    The error adds up the gaps between plan and payment over eight weeks and compares them with what was
+    paid. Each forecast only uses payments made up to its own day.
+  </p>
+
+  <h2>One moved date broke every rule</h2>
+  <p>
+    In November the error of the best rule rose to between 60% and 84%<Tick of="november" />. The run of 27
+    December had slipped to 3 and 4 January. With that one date right, it would have been 18% to
+    29%<Tick of="moved" />. With a client I would ask for the payment calendar before improving the forecast.
+  </p>
+
+  <h2>What this does not show</h2>
+  <p>
+    When the bank transferred the money: the log shows when an invoice was cleared in SAP, and a credit note
+    can clear one too. I read the dates of the runs from the payments themselves, while the company would
+    know them in advance. The data has no due dates, so I cannot compare this with a forecast from SAP. It
+    covers 95% of the invoiced items, but only 78% of their value<Tick of="usedShare" />, because the log does
+    not say which payment belongs to which invoice.
+  </p>
+</Project>
+
+<style>
+  .after {
+    margin-top: 1.25rem;
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import Facts from './Facts.astro';
-import { selected } from '../data/selected';
+import { selected, earlier } from '../data/selected';
 
 interface Props {
   id: string;
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { id, title, stack, links } = Astro.props;
-const summary = selected.find((p) => p.id === id)!;
+const summary = [...selected, ...earlier].find((p) => p.id === id)!;
 ---
 
 <article>

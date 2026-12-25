@@ -3,6 +3,12 @@ const site = 'https://morichtereur.github.io';
 
 export const more: { title: string; text: string; demo?: string; code: string }[] = [
   {
+    title: 'Purchase-to-pay process mining',
+    text: 'What really slows down purchasing? Orders with corrections take 19.6 days longer until they are paid. Compared with orders from the same supplier, only 6.2 days are left.',
+    demo: `${site}/process-mining-demo/`,
+    code: repo('p2p-process-mining'),
+  },
+  {
     title: 'GBS location selection',
     text: 'Which city suits a shared finance centre? Compares 11 cities on public data such as wages and job postings, and does not rank cities that are too close to call.',
     demo: `${site}/location-dashboard/`,

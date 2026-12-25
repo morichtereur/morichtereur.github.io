@@ -38,6 +38,22 @@ export const selected = [
     stack: ['Python', 'ChromaDB', 'Anthropic API', 'Databricks'],
   },
   {
+    id: 'cash-out-forecast',
+    title: 'AP cash-out forecast',
+    line: 'Know in which week supplier invoices will be paid.',
+    problem: 'Counting days until payment sounds reasonable. But at this company, 65% of the invoice value was cleared on just 12 days, so most of the money lands in the wrong week of the plan.',
+    built: 'A Databricks job and app that put each open invoice into the payment run its supplier is usually paid in. I tested it on 21 dates against two simpler rules.',
+    data: 'Real. 1.6 million events from the SAP system of an international paint manufacturer, anonymised and published for research.',
+    result: 'The weekly plan was off by 31% on average, against 96% when counting days',
+    demo: { label: 'Try the demo', href: '/cash-out-demo/' },
+    code: 'https://github.com/morichtereur/cash-out-forecast',
+    stack: ['Databricks', 'PySpark', 'MLflow', 'FastAPI'],
+  },
+];
+
+// Not on the front page any more, but the page stays where it was.
+export const earlier: typeof selected = [
+  {
     id: 'p2p-process-mining',
     title: 'Purchase-to-pay process mining',
     line: 'Find out what really slows down purchasing.',

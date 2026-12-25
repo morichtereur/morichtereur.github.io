@@ -1,6 +1,6 @@
 // Where each figure on the page comes from: [repository, file, exact text].
 // scripts/check-figures.mjs looks the text up and fails if it is gone.
-const FL = 'finance-lakehouse', FC = 'finance-close-control-agent', DX = 'dax-intelligence', PP = 'p2p-process-mining';
+const FL = 'finance-lakehouse', FC = 'finance-close-control-agent', DX = 'dax-intelligence', PP = 'p2p-process-mining', CO = 'cash-out-forecast';
 const R = 'README.md', INV = 'docs/invoice-to-pay.md', SEED = 'seeds/expected_figures.csv';
 
 export const months = [
@@ -61,6 +61,13 @@ export const claims = {
   daxBmw: [DX, R, 'On 153 of 434 pages of BMW 2025'],
   daxFigure: [DX, R, 'roughly €350 million'],
   daxCaught: [DX, R, '| Changed figures caught | 90% (before: 0%) |'],
+  cleared12: [CO, R, '65% of the invoice value was cleared on just 12 days.'],
+  ruleDays: [CO, R, "| after the vendor's usual number of days | 96% | 96% |"],
+  ruleNext: [CO, R, '| after that, in the next payment run | 32% | 38% |'],
+  ruleVendor: [CO, R, '| in the run this vendor is usually paid in | 24% | 31% |'],
+  november: [CO, R, 'with errors of 60% to 84% for the best one'],
+  moved: [CO, R, 'the error would have been 18% to 29%'],
+  usedShare: [CO, R, 'That is 95% of the invoiced items, but only 78% of their value.'],
   path1: [PP, 'docs/findings.md', '| Cases on the single most common variant | 50,286 (**20.0%**) |'],
   path50: [PP, 'docs/findings.md', '| Variants needed for 50% of cases | 7 |'],
   path90: [PP, 'docs/findings.md', '| Variants needed for 90% of cases | 232 |'],

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-stored>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AP cash-out, Moritz Richter</title>
+    <meta name="description" content="When are supplier invoices paid? A weekly forecast from 1.6 million SAP events, checked on 21 dates." />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="preload" href="archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#runs">Skip to the content</a>
+    <header>
+      <div class="wrap">
+        <a class="home" href="https://morichtereur.github.io"><img src="favicon.svg" alt="" width="32" height="32" /><span>Moritz Richter</span></a>
+        <nav aria-label="On this page">
+          <a href="#runs">Runs</a>
+          <a href="#plan">Plan</a>
+          <a href="#accuracy">Accuracy</a>
+          <a href="#early">Early</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <p id="problem" class="wrap" role="alert" hidden></p>
+
+      <section id="runs" class="wrap split">
+        <div class="lead">
+          <p class="name">AP cash-out</p>
+          <h1 id="finding">When are invoices paid?</h1>
+          <p>Invoices arrive every day, but most are cleared on two dates a month: the last Thursday and one day in the first ten. That looks like payment runs, and a forecast that counts the days until payment misses them.</p>
+          <p class="note">“Paid” on this page means cleared in SAP. The bank transfer can fall on another day, and a credit note can clear an invoice too. The data starts with orders from 2018, so the first months look emptier than they were.</p>
+        </div>
+        <figure>
+          <figcaption id="picked" class="note"></figcaption>
+          <div id="days"></div>
+        </figure>
+      </section>
+
+      <section id="plan">
+        <div class="wrap split">
+          <div class="lead">
+            <h2>What do we pay in the next eight weeks?</h2>
+            <form>
+              <p class="ask">
+                <label>Look ahead from <select name="day"></select></label>
+                <label>for <select name="area"><option value="">all spend areas</option></select></label>
+              </p>
+              <fieldset>
+                <legend>Expect each invoice</legend>
+                <label><input type="radio" name="method" value="by_days" /> <span>after the vendor’s usual number of days</span></label>
+                <label><input type="radio" name="method" value="by_next_run" /> <span>after that, in the next payment run</span></label>
+                <label><input type="radio" name="method" value="by_vendor_run" checked /> <span>in the payment run this vendor is usually in</span></label>
+              </fieldset>
+            </form>
+            <p id="summary" aria-live="polite"></p>
+          </div>
+          <figure>
+            <figcaption>
+              <ul class="key">
+                <li><i class="paid"></i>Planned and paid</li>
+                <li><i class="missed"></i>Planned, not paid</li>
+                <li><i class="surprise"></i>Paid, not planned</li>
+              </ul>
+            </figcaption>
+            <table id="weeks">
+              <thead>
+                <tr><th scope="col">Week</th><td></td><th scope="col">Planned</th><th scope="col">Paid</th></tr>
+              </thead>
+              <tbody></tbody>
+              <tfoot></tfoot>
+            </table>
+            <div id="wrong">
+              <h3>Vendors with the largest gap</h3>
+              <table>
+                <thead class="hidden"><tr><th scope="col">Vendor</th><th scope="col">Gap</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="accuracy">
+        <div class="wrap split">
+          <div class="lead">
+            <h2>Which rule plans better?</h2>
+            <p id="verdict"></p>
+            <p id="november">In November every rule fails, because the run of 27 December slipped to 3 and 4 January. With that one date right, planning by the vendor’s usual run would have been off by 18% to 29%. The payment calendar matters more than the rule.</p>
+            <p class="note">The error adds up the gaps of all eight weeks and compares them with what was paid. It can exceed 100%, because an amount in the wrong week counts twice.</p>
+          </div>
+          <figure>
+            <figcaption>
+              <ul class="key">
+                <li><i class="line days"></i>Number of days</li>
+                <li><i class="line next"></i>Next run</li>
+                <li><i class="line vendor"></i>Vendor’s usual run</li>
+              </ul>
+              <p id="read" class="note"></p>
+            </figcaption>
+            <div id="errors"></div>
+            <details>
+              <summary>Show all figures</summary>
+              <table id="figures">
+                <thead><tr><th scope="col">Forecast made on</th><th scope="col">Days</th><th scope="col">Next run</th><th scope="col">Usual run</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </details>
+          </figure>
+        </div>
+      </section>
+
+      <section id="early">
+        <div class="wrap split">
+          <div class="lead">
+            <h2>Who gets paid early?</h2>
+            <p>Vendors whose invoices are cleared sooner than others’ in the same spend area. The largest effect comes first.</p>
+            <p class="note">The data has no payment terms. An early payment can be exactly what was agreed, so this is where to start asking.</p>
+          </div>
+          <figure>
+            <table id="vendors">
+              <thead><tr><th scope="col">Vendor</th><th scope="col">Days until paid</th><th scope="col">Share of value</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap split">
+        <p>A personal project by Moritz Richter, built on Databricks.</p>
+        <p>Purchase orders of a coatings manufacturer from its SAP system, published for the <a href="https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1">BPI Challenge 2019</a>. Amounts are the anonymised values of the order items, so they can only be compared with each other. Invoices that had not arrived yet are not in the plan.</p>
+      </div>
+    </footer>
+  </body>
+</html>

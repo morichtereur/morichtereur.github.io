@@ -3,14 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Entry from '../components/Entry.astro';
 import AddUp from '../components/AddUp.astro';
-import Bars from '../components/Bars.astro';
+import PaymentDays from '../components/PaymentDays.astro';
 import PageExcerpt from '../components/PageExcerpt.astro';
 import InvoiceSheet from '../components/InvoiceSheet.astro';
 import { selected } from '../data/selected';
 import { more } from '../data/more';
 import { CV_URL } from '../consts';
 
-const [lakehouse, agent, dax, mining] = selected;
+const [lakehouse, agent, dax, cashOut] = selected;
 ---
 
 <BaseLayout>
@@ -39,15 +39,8 @@ const [lakehouse, agent, dax, mining] = selected;
       <PageExcerpt />
     </Entry>
 
-    <Entry {...mining}>
-      <Bars
-        caption="Extra days when an order needs corrections"
-        max={19.6}
-        rows={[
-          { label: 'Compared with all orders', value: 19.6, shown: '19.6' },
-          { label: 'Compared with orders from the same supplier', value: 6.2, shown: '6.2' },
-        ]}
-      />
+    <Entry {...cashOut}>
+      <PaymentDays />
     </Entry>
   </section>
 
